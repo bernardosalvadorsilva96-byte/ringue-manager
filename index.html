@@ -302,6 +302,8 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 }
 .snm{display:none}
 @media(max-width:760px){.lnm{display:none}.snm{display:inline}.match .side{min-height:0!important;height:auto!important}.momw{padding:2px 8px}}
+
+.cuphero{border-color:rgba(227,179,65,.45)!important;background:linear-gradient(135deg,rgba(120,90,20,.35),rgba(20,25,40,.6))!important}
 </style></head><body><div id="app"></div><script>
 // ===== Motor de jogo — hóquei em patins (ringue 40x20) =====
 const RK = { W: 40, H: 20, GL: 2.2, GW: 1.7, AD: 5.4, AW: 9 };
@@ -379,7 +381,7 @@ class Match {
   W(side, u, v) { return this.dir(side) === 1 ? [u, v] : [RK.W - u, RK.H - v]; }
   U(side, x, y) { return this.dir(side) === 1 ? [x, y] : [RK.W - x, RK.H - y]; }
   goalOf(side) { return this.dir(side) === 1 ? [RK.W - RK.GL, RK.H / 2] : [RK.GL, RK.H / 2]; } // goal this side attacks
-  eff(e, k) { const p = e.p || e; const f = this.fit[p.id] ?? 100; const bo = e.side != null && this.T ? this.T[e.side].boost || 0 : 0; const mk = e.side != null && this.T && this.T[1 - e.side].tac.mark === p.id && k !== 'def' ? 0.88 : 1; return p.attrs[k] * (0.72 + 0.28 * f / 100) * (0.96 + (p.morale ?? 50) / 1250) * (1 + bo) * mk; }
+  eff(e, k) { const p = e.p || e; const f = this.fit[p.id] ?? 100; const bo = e.side != null && this.T ? this.T[e.side].boost || 0 : 0; const mk = e.side != null && this.T && this.T[1 - e.side].tac.mark === p.id && k !== 'def' ? 0.88 : 1; return (55 + (p.attrs[k] - 55) * 0.62) * (0.72 + 0.28 * f / 100) * (0.96 + (p.morale ?? 50) / 1250) * (1 + bo) * mk; }
   fam(T, k) { const f = T.tac.fam; return f ? ((f[k] ?? 50) - 50) / 100 : 0; }
   shoutOf(T) { return T.shout && T.shout.t > 0 ? T.shout.type : ''; }
   shoutCmd(side, type) { const T = this.T[side]; T.shout = { type, t: 150 }; const L = { pressao: 'pressionar alto', segurar: 'segurar a bola', rematar: 'rematar mais', bloqueios: 'procurar bloqueios', calma: 'calma, sem faltas' }; this.log('Indicação do banco (' + T.short + '): ' + L[type], 'info', side); }
@@ -1343,7 +1345,7 @@ function wrapSub(items, key, def, map) {
 }
 function tabEquipa() { wrapSub([['plantel', 'Plantel'], ['tatica', 'Tática'], ['jogadas', 'Quadro de jogadas'], ['treino', 'Microciclo'], ['carga', 'Carga e lesões'], ['formacao', 'Formação']], 'subE', 'plantel', { plantel: tabPlantel, tatica: tabTatica, jogadas: tabJogadas, treino: tabTreino, carga: tabCarga, formacao: tabFormacao }); }
 function tabClube() { wrapSub([['financas', 'Finanças'], ['direcao', 'Direção'], ['email', 'E-mail' + (unread() ? ' (' + unread() + ')' : '')], ['relatorios', 'Relatórios'], ['calendario', 'Calendário'], ['carreira', 'Carreira']], 'subC', 'financas', { financas: tabFinancas, direcao: tabDirecao, email: tabEmail, relatorios: tabRelatorios, calendario: tabCal, carreira: tabCarreira }); }
-function tabCompeticao() { wrapSub([['class', 'Tabela'], ['stats', 'Estatísticas'], ['mov', 'Transferências']], 'subT', 'class', { class: tabClass, stats: tabStats, mov: tabMoves }); }
+function tabCompeticao() { wrapSub([['class', 'Tabela'], ['stats', 'Estatísticas'], ['taca', 'Taça de Portugal'], ['mov', 'Transferências']], 'subT', 'class', { taca: tabTaca, class: tabClass, stats: tabStats, mov: tabMoves }); }
 
 function tabFinancas() {
   const F = S.fin, c = me(), wb = wageBill(c);
@@ -2010,7 +2012,7 @@ function buildEurope(S) {
 }
 function euSim(f, neutral) {
   const sh = strength(C(f.h)) || 40, sa = strength(C(f.a)) || 40;
-  const ex = neutral ? 1.7 : 2.4; f.gh = poisson(3.4 * Math.pow(sh / sa, ex) * (neutral ? 1 : 1.08)); f.ga = poisson(3.4 * Math.pow(sa / sh, ex) * (neutral ? 1 : 0.94));
+  const ex = neutral ? 1.35 : 1.5; f.gh = poisson(Math.min(7.5, 3.1 * Math.pow(sh / sa, ex) * (neutral ? 1 : 1.08))); f.ga = poisson(Math.min(7.5, 3.1 * Math.pow(sa / sh, ex) * (neutral ? 1 : 0.94)));
   if (f.ko && f.gh === f.ga) f.pw = Math.random() < sh / (sh + sa) ? 0 : 1;
 }
 function winOf(f) { return f.gh > f.ga ? f.h : f.ga > f.gh ? f.a : f.pw === 0 ? f.h : f.a; }
@@ -2194,6 +2196,92 @@ endSeason = function () {
   for (const id of S.ext || []) { const p = P(id); if (p) p.cond = 100; }
   S.nt.tour = null; buildEurope(S); save();
 };
+// =================== TAÇA DE PORTUGAL ===================
+// todas as divisões nacionais; eliminatórias a uma mão; a equipa da divisão inferior joga em casa; Final Four em campo neutro
+
+const DIVR = { P: 0, N: 1, S: 1, TNA: 2, TNB: 2, TSA: 2, T: 2 };
+const PT_LG = ['P', 'N', 'S', 'TNA', 'TNB', 'TSA', 'T'];
+function cupHome(a, b) { const da = DIVR[C(a).lg] ?? 0, db = DIVR[C(b).lg] ?? 0; return da > db ? [a, b] : db > da ? [b, a] : Math.random() < 0.5 ? [a, b] : [b, a]; }
+function cupRank(id) { const c = C(id); return (DIVR[c.lg] ?? 0) * 1000 - strength(c); } // menor = mais forte
+function cupDraw(ids, label, w, neutral) {
+  // reduz à maior potência de 2 possível: as equipas mais fortes ficam isentas, as restantes jogam
+  const L = ids.slice().sort(() => Math.random() - 0.5); let P = 1; while (P * 2 <= L.length) P *= 2;
+  const m = L.length === P ? P / 2 : L.length - P; const byes = L.length === P ? [] : L.slice().sort((a, b) => cupRank(a) - cupRank(b)).slice(0, L.length - 2 * m);
+  const play = L.filter((id) => !byes.includes(id)); const fx = [];
+  for (let i = 0; i + 1 < play.length; i += 2) { const [h, a] = neutral ? [play[i], play[i + 1]] : cupHome(play[i], play[i + 1]); fx.push({ h, a, gh: null, ga: null, ko: 1, neutral: !!neutral }); }
+  return { label, w, fx, byes };
+}
+function buildCup(S) {
+  const ids = (lgs) => Object.values(S.clubs).filter((c) => lgs.includes(c.lg)).map((c) => c.id);
+  S.cup = { s: S.season, pending: { r2: ids(['N', 'S']), r3: ids(['P']) }, rounds: [], done: false };
+  S.cup.rounds.push(cupDraw(ids(['TNA', 'TNB', 'TSA', 'T']), '1.ª eliminatória (3.ª Divisão)', wk(2)));
+}
+function cupWinners(r) { return [...r.byes, ...r.fx.map(winOf)]; }
+function cupAdvance() {
+  const K = S.cup; if (K.done) return; const last = K.rounds[K.rounds.length - 1]; if (last.fx.some((f) => f.gh == null)) return;
+  const ws = cupWinners(last); const n = K.rounds.length;
+  if (last.fx.length === 1 && !last.byes.length && /Final$/.test(last.label)) { K.done = true; K.champ = ws[0]; const c = C(ws[0]); news('Taça de Portugal ' + S.season + '/' + String(S.season + 1).slice(2) + ': ' + c.name + ' conquista a Taça!', 'big'); (S.cupHist = S.cupHist || []).push({ s: S.season, id: ws[0], name: c.name }); if (ws[0] === S.clubId) { S.career.titles.push('Taça de Portugal ' + S.season + '/' + String(S.season + 1).slice(2)); S.board.conf = Math.min(100, S.board.conf + 20); S.fin.money += 5000; } return; }
+  let next;
+  if (n === 1) next = cupDraw([...ws, ...K.pending.r2], '2.ª eliminatória (entram as equipas da 2.ª Divisão)', wk(5));
+  else if (n === 2) next = cupDraw([...ws, ...K.pending.r3], '3.ª eliminatória (o Placard entra isento para os 16 avos)', wk(8));
+  else if (ws.length === 32) next = cupDraw(ws, '16 avos de final', wk(11));
+  else if (ws.length === 16) next = cupDraw(ws, 'Oitavos de final', wk(15));
+  else if (ws.length === 8) next = cupDraw(ws, 'Quartos de final', wk(19));
+  else if (ws.length === 4) next = cupDraw(ws, 'Final Four — meias-finais', wk(23), true);
+  else if (ws.length === 2) next = cupDraw(ws, 'Final Four — Final', wk(24), true);
+  else next = cupDraw(ws, 'Eliminatória', wk(Math.min(24, 8 + n * 3)));
+  K.rounds.push(next);
+  if (K.rounds.length > 3 && last.fx.some((f) => f.h === S.clubId || f.a === S.clubId) && !ws.includes(S.clubId)) news('A equipa foi eliminada da Taça de Portugal.', 'loss');
+}
+function cupWeek(w) {
+  if (!S.cup || S.cup.done || S.phase === 'pre') return;
+  let g = 0;
+  while (g++ < 12) { const r = S.cup.rounds.find((x) => x.w <= w && x.fx.some((f) => f.gh == null)); if (!r) break;
+    for (const f of r.fx) if (f.gh == null) { euSim(f, f.neutral); if (f.h === S.clubId || f.a === S.clubId) cupNews(r, f); }
+    cupAdvance(); }
+  cupAdvance();
+}
+function cupNews(r, f) { const w = winOf(f); news('Taça de Portugal (' + r.label.replace(/ \(.*\)$/, '') + '): ' + C(f.h).short + ' ' + f.gh + '-' + f.ga + ' ' + C(f.a).short + (f.pw != null ? ' (g.p.)' : ''), w === S.clubId ? 'win' : 'loss'); }
+function cupPending() {
+  if (!S.cup || S.cup.done || S.phase === 'pre' || S.done) return null;
+  for (const r of S.cup.rounds) if (r.w <= S.week) for (const f of r.fx) if (f.gh == null && (f.h === S.clubId || f.a === S.clubId)) return { r, f };
+  return null;
+}
+function playCup(live) {
+  const E = cupPending(); if (!E) return; const { r, f } = E; const side = f.h === S.clubId ? 0 : 1;
+  startCupMatch(C(f.h), C(f.a), teamFor(C(f.h), 'sen', side === 0), teamFor(C(f.a), 'sen', side === 1), side, live, (m) => {
+    f.gh = m.score[0]; f.ga = m.score[1];
+    if (f.gh === f.ga) { const sh = strength(C(f.h)), sa = strength(C(f.a)); f.pw = Math.random() < (side === 0 ? sh : sa) / (sh + sa) ? side : 1 - side; news('Desempate por grandes penalidades: vence ' + C(winOf(f)).name, 'info'); }
+    for (const id in m.ps) { const p = P(id); if (p && p.club === S.clubId) { p.cond = Math.round(m.fit[id]); p.lm = (p.lm || 0) + m.ps[id].sec / 60; } }
+    cupNews(r, f); if (side === 0) S.fin.money += Math.round(600 * (LF[me().lg] || 0.1) * 10);
+    for (const x of r.fx) if (x.gh == null && x !== f && r.w < S.week) euSim(x, x.neutral);
+    cupAdvance(); save();
+  }, 'Taça de Portugal · ' + r.label);
+}
+function cupCard() {
+  const E = cupPending(); if (!E) return '';
+  const { r, f } = E; const H = C(f.h), A = C(f.a);
+  return `<div class="card hero cuphero"><div class="muted small">🏆 Taça de Portugal · ${esc(r.label)}</div>
+   <div class="vs"><div class="vt">${badge(H, 60)}<b>${esc(H.name)}</b><span class="muted small">${esc(LEAGUES_DEF[H.lg].short)}</span></div><div class="vsx">vs</div><div class="vt">${badge(A, 60)}<b>${esc(A.name)}</b><span class="muted small">${esc(LEAGUES_DEF[A.lg].short)}</span></div></div>
+   <div class="row center"><button class="btn pri big" id="bCpL">▶ Jogar ao vivo</button><button class="btn big" id="bCpS">⚡ Simular</button></div><p class="muted small center">Eliminatória a uma mão${f.neutral ? ', em campo neutro' : ' — a equipa da divisão inferior joga em casa'}. Em caso de empate, grandes penalidades.</p></div>`;
+}
+function bindCup() { if ($('#bCpL')) $('#bCpL').onclick = () => playCup(true); if ($('#bCpS')) $('#bCpS').onclick = () => playCup(false); }
+function tabTaca() {
+  const K = S.cup; if (!K) { $('#main').innerHTML = '<p class="muted">A Taça começa com a época.</p>'; return; }
+  const mine = (f) => f.h === S.clubId || f.a === S.clubId;
+  const row = (f) => { const w = f.gh != null ? winOf(f) : null; return `<tr class="${mine(f) ? 'me' : ''}"><td class="r nm"><span class="clkc" data-club="${f.h}">${esc(C(f.h).name)}</span> ${badge(C(f.h), 16)} <small class="muted">${esc(LEAGUES_DEF[C(f.h).lg].short)}</small></td><td class="c"><b>${f.gh == null ? '–' : f.gh + ' - ' + f.ga}</b>${f.pw != null ? '<small> g.p.</small>' : ''}</td><td class="nm">${badge(C(f.a), 16)} <span class="clkc" data-club="${f.a}">${esc(C(f.a).name)}</span> <small class="muted">${esc(LEAGUES_DEF[C(f.a).lg].short)}</small></td><td class="muted small">${w ? '→ ' + esc(C(w).short) : ''}</td></tr>`; };
+  const alive = K.done ? [K.champ] : (() => { const last = K.rounds[K.rounds.length - 1]; return [...last.byes, ...last.fx.map((f) => (f.gh == null ? [f.h, f.a] : [winOf(f)])).flat()]; })();
+  $('#main').innerHTML = `<div class="card euhead"><h2>🏆 Taça de Portugal ${K.s}/${String(K.s + 1).slice(2)}</h2><p class="muted small">Todas as divisões nacionais. A 3.ª Divisão entra na 1.ª eliminatória, a 2.ª Divisão na 2.ª e o Placard na 3.ª. Jogos a uma mão, com a equipa da divisão inferior a jogar em casa; empates decididos por grandes penalidades; meias-finais e final em Final Four.</p>
+   ${K.champ ? `<p class="champ">🏆 Vencedor: ${badge(C(K.champ), 28)} <b>${esc(C(K.champ).name)}</b></p>` : `<p class="small">Ainda em prova: <b>${alive.length}</b> equipas${alive.includes(S.clubId) ? ' — <b>a tua equipa continua em prova</b>' : ''}.</p>`}</div>
+   ${K.rounds.slice().reverse().map((r) => `<div class="card"><h3>${esc(r.label)} <span class="muted small">· semana ${r.w + 1}</span></h3>${r.fx.some(mine) ? '' : ''}<table class="tbl fx">${r.fx.map(row).join('')}</table>${r.byes.length ? `<p class="muted small">Isentas: ${r.byes.map((id) => esc(C(id).short)).join(', ')}</p>` : ''}</div>`).join('')}
+   ${(S.cupHist || []).length ? `<div class="card"><h3>Palmarés</h3><table class="tbl">${S.cupHist.slice().reverse().map((h) => `<tr><td>${h.s}/${String(h.s + 1).slice(2)}</td><td><b>${esc(h.name)}</b></td></tr>`).join('')}</table></div>` : ''}`;
+}
+
+// ligação ao fluxo da época
+const _finishWeek1 = finishWeek;
+finishWeek = function () { if (!S.cup) buildCup(S); cupWeek(S.week); _finishWeek1(); };
+const _endSeason1 = endSeason;
+endSeason = function () { if (S.cup && !S.cup.done) { cupWeek(999); cupWeek(999); } _endSeason1(); buildCup(S); save(); };
 // =================== INTERFACE (estilo Football Manager) ===================
 // barra lateral fixa, barra superior com «Continuar», páginas com separadores e painel de widgets
 
@@ -2229,6 +2317,7 @@ function legacyTab() {
 }
 function contState() {
   if (S.phase === 'pre') return { t: 'Pré-época', s: 'Amigáveis e mercado', k: 'pre' };
+  if (typeof cupPending === 'function' && cupPending()) return { t: 'Jogo da Taça', s: 'Taça de Portugal', k: 'cup' };
   if (typeof euPending === 'function' && euPending()) return { t: 'Jogo europeu', s: euPending().comp.name, k: 'eu' };
   if (S.done) { if (typeof ntPending === 'function' && ntPending()) return { t: 'Jogo da seleção', s: S.nt.tour.name, k: 'nt' }; return { t: 'Fim de época', s: 'Terminar e avançar', k: 'end' }; }
   const f = userFixture(); if (f) { const o = C(f[0] === S.clubId ? f[1] : f[0]); return { t: 'Dia de jogo', s: (f[0] === S.clubId ? 'vs ' : '@ ') + o.short, k: 'match' }; }
@@ -2237,6 +2326,7 @@ function contState() {
 function doContinue() {
   const st = contState();
   if (st.k === 'pre' || st.k === 'end') { UI.tab = 'inicio'; renderHub(); if (st.k === 'end') setTimeout(() => { const b = $('#bEnd'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); return; }
+  if (st.k === 'cup') return matchDay('cup');
   if (st.k === 'eu') return matchDay('eu');
   if (st.k === 'nt') return matchDay('nt');
   if (st.k === 'match') return matchDay('lg');
@@ -2245,6 +2335,7 @@ function doContinue() {
 function matchDay(kind) {
   let H, A, lbl;
   if (kind === 'lg') { const f = userFixture(); H = C(f[0]); A = C(f[1]); lbl = 'Jornada ' + (S.week + 1) + ' · ' + LEAGUES_DEF[myLg()].name; }
+  else if (kind === 'cup') { const E = cupPending(); H = C(E.f.h); A = C(E.f.a); lbl = 'Taça de Portugal · ' + E.r.label; }
   else if (kind === 'eu') { const E = euPending(); H = C(E.f.h); A = C(E.f.a); lbl = E.comp.name + ' · ' + E.r.label; }
   else { const E = ntPending(); H = C(E.f.h); A = C(E.f.a); lbl = E.T.name + ' · ' + E.r.label; }
   const st = (c) => (c.nt ? ntStrength(c.code) : strength(c));
@@ -2252,8 +2343,8 @@ function matchDay(kind) {
    <div class="mdv"><div>${badge(H, 84)}<b>${esc(H.name)}</b><span>Força ${st(H)}</span></div><div class="mdx">VS</div><div>${badge(A, 84)}<b>${esc(A.name)}</b><span>Força ${st(A)}</span></div></div>
    <div class="row center"><button class="btn pri big" id="mdL">${ico('play', 16)} Jogar ao vivo</button><button class="btn big" id="mdS">⚡ Simular</button></div>
    <div class="row center"><button class="btn ghost small" id="mdT">Rever a tática antes</button></div></div>`);
-  $('#mdL').onclick = () => { closeModal(); kind === 'lg' ? startMatch(true) : kind === 'eu' ? playEuro(true) : playNT(true); };
-  $('#mdS').onclick = () => { closeModal(); kind === 'lg' ? startMatch(false) : kind === 'eu' ? playEuro(false) : playNT(false); };
+  $('#mdL').onclick = () => { closeModal(); kind === 'lg' ? startMatch(true) : kind === 'cup' ? playCup(true) : kind === 'eu' ? playEuro(true) : playNT(true); };
+  $('#mdS').onclick = () => { closeModal(); kind === 'lg' ? startMatch(false) : kind === 'cup' ? playCup(false) : kind === 'eu' ? playEuro(false) : playNT(false); };
   $('#mdT').onclick = () => { closeModal(); UI.tab = kind === 'nt' ? 'intl' : 'tatica'; if (kind === 'nt') UI.subI = 'selecoes'; renderHub(); };
 }
 renderHub = function () {
@@ -2544,7 +2635,7 @@ function simFixture(key, f, dt = 0.5) {
 function poisson(l) { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; }
 function quickSim(f) {
   const h = C(f[0]), a = C(f[1]); const sh = strength(h) || 40, sa = strength(a) || 40;
-  const gh = poisson(3.6 * Math.pow(sh / sa, 2.4) * 1.08), ga = poisson(3.6 * Math.pow(sa / sh, 2.4) * 0.94);
+  const gh = poisson(Math.min(7.5, 3.1 * Math.pow(sh / sa, 1.5) * 1.08)), ga = poisson(Math.min(7.5, 3.1 * Math.pow(sa / sh, 1.5) * 0.94));
   f[2] = gh; f[3] = ga;
   for (const [club, g, res] of [[h, gh, Math.sign(gh - ga)], [a, ga, Math.sign(ga - gh)]]) {
     const ps = squad(club, 'sen'); if (!ps.length) continue;
@@ -2660,7 +2751,7 @@ function badge(c, sz = 22) {
 }
 function render() { setAccent(); if (!S) return renderStart(); if (!S.realV) { const n = migrateReal(S); save(); if (n) setTimeout(() => toast('Plantéis reais carregados em ' + n + ' clubes'), 300); } if (!S.ratV) { migratePos(S); const n = migrateRatings(S); save(); if (n) setTimeout(() => toast('Avaliações reais aplicadas: ' + n + ' atletas'), 2000); }
     if (!S.posV) { const n = migratePos(S); save(); if (n) setTimeout(() => toast('Posições corrigidas: ' + n + ' atletas'), 1400); }
-    if (!S.ageV) { const n = migrateAges(S); save(); if (n) setTimeout(() => toast('Idades reais atualizadas: ' + n + ' atletas'), 600); } if (!S.intlV) migrateIntl(S); coachInit(); ensureClub(); if (!S.phase) S.phase = 'season'; if (S.fired) return firedScreen(); renderHub(); }
+    if (!S.ageV) { const n = migrateAges(S); save(); if (n) setTimeout(() => toast('Idades reais atualizadas: ' + n + ' atletas'), 600); } if (!S.intlV) migrateIntl(S); if (!S.cup) buildCup(S); coachInit(); ensureClub(); if (!S.phase) S.phase = 'season'; if (S.fired) return firedScreen(); renderHub(); }
 
 // ---------- ecrã inicial ----------
 let startSel = { lg: 'T', club: 'sab' };
@@ -2728,13 +2819,13 @@ function tabInicio() {
       <p class="muted small center">${ok ? 'Convocatória definida na Tática.' : 'Sem convocatória definida — o adjunto escolhe a melhor equipa.'} Força: ${esc(H.short)} ${strength(H)} · ${esc(A.short)} ${strength(A)}${eligible(me()).some((p) => p.inj) ? ' · <span class="inj">🩹 ' + eligible(me()).filter((p) => p.inj).length + ' lesionado(s)</span>' : ''}</p></div>` + scoutCard(f);
   }
   const i = t.findIndex((r) => r.id === S.clubId); const sl = t.slice(Math.max(0, Math.min(i - 3, t.length - 7)), Math.max(0, Math.min(i - 3, t.length - 7)) + 7);
-  if (S.phase !== 'pre' && !S.done) next = euCard() + next; if (S.done) next = ntCard() + next;
+  if (S.phase !== 'pre' && !S.done) next = cupCard() + euCard() + next; if (S.done) next = ntCard() + next;
   $('#main').innerHTML = `<div class="grid2"><div>${next}
     <div class="card"><h3>Notícias</h3><ul class="news">${S.news.slice(0, 12).map((n) => `<li class="${n.kind}"><span class="muted small">${n.s}/${String(n.s + 1).slice(2)} · J${n.w + 1}</span> ${esc(n.txt)}</li>`).join('')}</ul></div></div>
     <div><div class="card"><h3>Classificação</h3>${miniTable(lg, sl.map((r) => r.id))}<button class="btn ghost small" data-go="class">Ver tudo</button></div>
     ${!me().noYouth ? `<div class="card"><h3>Formação</h3>${['19', '17'].map((n) => { const k = 'Y' + n; return `<div class="yrow"><b>Sub-${n}</b> <span>${posOf(k, S.clubId)}.º lugar</span> <span>${formDots(table(k).find((r) => r.id === S.clubId).form)}</span></div>`; }).join('')}<button class="btn ghost small" data-go="formacao">Gerir formação</button></div>` : ''}</div></div>`;
   document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { const g = b.dataset.go; if (g === 'class') { UI.tab = 'competicao'; UI.subT = 'class'; } else if (g === 'formacao') { UI.tab = 'equipa'; UI.subE = 'formacao'; } else UI.tab = g; renderHub(); }));
-  bindScout(); bindTourBtns();
+  bindScout(); bindTourBtns(); bindCup();
   if ($('#bLive')) $('#bLive').onclick = () => startMatch(true);
   if ($('#bSim')) $('#bSim').onclick = () => startMatch(false);
   document.querySelectorAll('[data-fl]').forEach((b) => (b.onclick = () => startFriendly(b.dataset.fl, true)));
