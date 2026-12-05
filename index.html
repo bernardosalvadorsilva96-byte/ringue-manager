@@ -331,6 +331,17 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 .inbox .ub{font-style:normal;font-size:11px;background:#c8102e;color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 .mailm h3{margin:4px 0 10px}.mailm .mbody{max-height:55vh;overflow:auto;line-height:1.5;font-size:14px;margin-bottom:12px}
 @media(max-width:760px){.wkstrip{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto}.wkstrip .wd span{font-size:11px}}
+.cav,.av{border-radius:50%;flex:none;vertical-align:middle}
+.sfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cvbtn{background:none;border:2px solid rgba(227,179,65,.5);border-radius:50%;padding:0;cursor:pointer;line-height:0}
+.cvcard{display:flex;gap:22px;align-items:center}.cvcard h2{margin:0 0 4px}.cvcard .cav{border:3px solid rgba(227,179,65,.6)}
+.cvin{display:inline-flex;align-items:center;gap:6px}
+.cvnudge{display:flex;align-items:center;gap:14px;border:1px solid rgba(227,179,65,.4)!important}.cvnudge>div{flex:1}.cvnudge p{margin:2px 0 0}
+.cved{max-width:760px}.cvgrid{display:grid;grid-template-columns:200px 1fr;gap:18px}.cvprev{display:flex;flex-direction:column;align-items:center;gap:10px}.cvprev label{width:100%}.cvprev input{width:100%}
+.cvrow{margin-bottom:10px}.cvrow>span{display:block;font-size:12px;color:#8b98ad;margin-bottom:5px}.cvch,.cvsw{display:flex;flex-wrap:wrap;gap:6px}
+.cvch .chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:inherit;border-radius:16px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.cvch .chip.on{background:#c8102e;border-color:#c8102e;color:#fff}
+.cvsw .sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer}.cvsw .sw.on{border-color:#e3b341;box-shadow:0 0 0 2px rgba(227,179,65,.4)}
+@media(max-width:700px){.cvgrid{grid-template-columns:1fr}.cvcard{flex-direction:column;text-align:center}}
 </style></head><body><div id="app"></div><script>
 // ===== Motor de jogo — hóquei em patins (ringue 40x20) =====
 const RK = { W: 40, H: 20, GL: 2.2, GW: 1.7, AD: 5.4, AW: 9 };
@@ -2807,6 +2818,111 @@ renderHub = function () {
 
 const _endPreseasonD = endPreseason;
 endPreseason = function () { _endPreseasonD(); S.day = 0; dailyMail(0); };
+// =================== AVATAR DO TREINADOR ===================
+const CAV = {
+  skin: ['#f5d3b8', '#f1c7a5', '#e0ac82', '#d9a07a', '#c68b59', '#a86b3c', '#7a4a2a', '#5a3620'],
+  hc: ['#1b1b1b', '#3b2416', '#5a3a22', '#8a5a2b', '#c9a15a', '#a33b20', '#8c8c8c', '#d9d9d9'],
+  hair: ['Careca', 'Rapado', 'Curto', 'Risca ao lado', 'Entradas', 'Médio', 'Encaracolado', 'Topete'],
+  beard: ['Sem barba', 'Por fazer', 'Bigode', 'Cavanhaque', 'Curta', 'Cheia'],
+  glasses: ['Sem óculos', 'Retangulares', 'Redondos'],
+  outfit: ['Fato de treino', 'Polo do clube', 'Fato e gravata', 'Casaco de inverno'],
+  mouth: ['Sério', 'Sorriso'],
+  extra: ['Nada', 'Apito ao pescoço'],
+};
+function cavDef() { return { skin: 2, hc: 1, hair: 2, beard: 1, glasses: 0, outfit: 0, mouth: 0, extra: 1 }; }
+function cavSVG(o, sz, club) {
+  o = Object.assign(cavDef(), o || {}); const c = club || { c1: '#c8102e', c2: '#ffffff' };
+  const sk = CAV.skin[o.skin], hc = CAV.hc[o.hc], sh = 'rgba(0,0,0,.12)';
+  const hair = [
+    `<ellipse cx="50" cy="29" rx="9" ry="3" fill="#fff" opacity=".18"/>`,
+    `<path d="M33 40c0-13 7-19 17-19s17 6 17 19c-3-8-9-11-17-11s-14 3-17 11z" fill="${hc}" opacity=".55"/>`,
+    `<path d="M32 41c-1-14 7-21 18-21s19 7 18 21c-2-7-5-10-8-11-3 2-7 3-10 3s-9-1-12-3c-3 1-5 4-6 11z" fill="${hc}"/>`,
+    `<path d="M32 42c-1-15 7-22 18-22s19 7 18 22c-2-8-6-11-10-12-5 3-14 4-20 2-3 2-5 5-6 10z" fill="${hc}"/><path d="M42 23c4 3 12 5 22 4" stroke="${sk}" stroke-width="1.2" fill="none" opacity=".6"/>`,
+    `<path d="M32 46c-1-6 0-11 3-14 0 5 1 9 1 14zM68 46c1-6 0-11-3-14 0 5-1 9-1 14z" fill="${hc}"/><path d="M35 31c4-6 10-8 15-8s11 2 15 8c-4-3-9-4-15-4s-11 1-15 4z" fill="${hc}" opacity=".6"/>`,
+    `<path d="M31 56c-3-21 4-36 19-36s22 15 19 36c-1-9-2-16-4-20-5 3-11 4-15 4s-10-1-15-4c-2 4-3 11-4 20z" fill="${hc}"/>`,
+    `<g fill="${hc}"><circle cx="37" cy="29" r="6"/><circle cx="45" cy="24" r="6.5"/><circle cx="55" cy="24" r="6.5"/><circle cx="63" cy="29" r="6"/><circle cx="33" cy="37" r="4.5"/><circle cx="67" cy="37" r="4.5"/><circle cx="50" cy="27" r="5"/></g>`,
+    `<path d="M32 42c-1-13 6-20 15-21 2-4 9-6 15-3 5 2 7 7 6 11 1 4 1 9 0 13-2-7-5-10-9-11-4 1-9 1-13 0-6 1-12 4-14 11z" fill="${hc}"/>`,
+  ][o.hair];
+  const beard = ['',
+    `<path d="M34 50c1 12 8 18 16 18s15-6 16-18c-2 6-8 9-16 9s-14-3-16-9z" fill="${hc}" opacity=".32"/>`,
+    `<path d="M42 55.5c3-2 6-2 8-1 2-1 5-1 8 1-3 1-5 1.5-8 1-3 .5-5 0-8-1z" fill="${hc}"/>`,
+    `<path d="M43 55.5c3-2 5-2 7-1 2-1 4-1 7 1-2 .8-4 1-7 .6-3 .4-5 .2-7-.6zM46 61c1 4 2 6 4 6s3-2 4-6c-1 1-3 1.5-4 1.5s-3-.5-4-1.5z" fill="${hc}"/>`,
+    `<path d="M34 49c0 13 7 20 16 20s16-7 16-20c-2 6-5 9-8 9-2-2-5-3-8-3s-6 1-8 3c-3 0-6-3-8-9z" fill="${hc}" opacity=".9"/>`,
+    `<path d="M32 46c-1 17 7 27 18 27s19-10 18-27c-2 7-5 12-9 13-2-3-6-4-9-4s-7 1-9 4c-4-1-7-6-9-13z" fill="${hc}"/>`,
+  ][o.beard];
+  const gl = ['',
+    `<g fill="rgba(180,210,230,.18)" stroke="#1b1b1b" stroke-width="1.6"><rect x="36" y="41" width="11" height="8" rx="2"/><rect x="53" y="41" width="11" height="8" rx="2"/></g><path d="M47 44h6M36 44l-3-1M64 44l3-1" stroke="#1b1b1b" stroke-width="1.4"/>`,
+    `<g fill="rgba(180,210,230,.18)" stroke="#6b4b2a" stroke-width="1.6"><circle cx="42" cy="45" r="5.5"/><circle cx="58" cy="45" r="5.5"/></g><path d="M47.5 44.5q2.5-2 5 0M36.5 44l-3-1M63.5 44l3-1" stroke="#6b4b2a" stroke-width="1.4" fill="none"/>`,
+  ][o.glasses];
+  const mouth = o.mouth ? `<path d="M44 59q6 5 12 0" fill="none" stroke="#6b3a2a" stroke-width="1.8" stroke-linecap="round"/>` : `<path d="M45 60h10" stroke="#6b3a2a" stroke-width="1.8" stroke-linecap="round"/>`;
+  const body = [
+    `<path d="M14 100c2-17 15-25 36-25s34 8 36 25z" fill="${c.c1}"/><path d="M50 76v24" stroke="${c.c2}" stroke-width="2"/><path d="M40 75l10 6 10-6" fill="none" stroke="${c.c2}" stroke-width="3"/><path d="M20 90l8-10M80 90l-8-10" stroke="${c.c2}" stroke-width="2.5" opacity=".8"/>`,
+    `<path d="M14 100c2-17 15-25 36-25s34 8 36 25z" fill="${c.c1}"/><path d="M39 75l11 10 11-10-4-2-7 6-7-6z" fill="${c.c2}"/><path d="M50 85v8" stroke="${c.c2}" stroke-width="1.5"/><circle cx="50" cy="88" r="1" fill="${c.c2}"/><circle cx="68" cy="88" r="3" fill="${c.c2}" opacity=".9"/>`,
+    `<path d="M14 100c2-17 15-25 36-25s34 8 36 25z" fill="#1f2a44"/><path d="M41 75l9 25 9-25-9 3z" fill="#f3f4f6"/><path d="M48 80h4l1 3-2 14h-2l-2-14z" fill="${c.c1}"/><path d="M41 75l7 14-5-1 2 5-9-16zM59 75l-7 14 5-1-2 5 9-16z" fill="#2b3a5c"/>`,
+    `<path d="M12 100c2-18 15-27 38-27s36 9 38 27z" fill="#23262d"/><path d="M16 92h68M19 84h62" stroke="#353a44" stroke-width="2"/><path d="M38 73c2 5 7 8 12 8s10-3 12-8l3 3c-3 6-9 9-15 9s-12-3-15-9z" fill="#2f333c"/><path d="M50 81v19" stroke="#111" stroke-width="1.5"/><circle cx="66" cy="89" r="3" fill="${c.c1}"/>`,
+  ][o.outfit] || '';
+  const kit = o.kit != null ? `<path d="M10 100c2-18 16-26 40-26s38 8 40 26z" fill="${c.c1}"/><path d="M38 74c3 4 7 6 12 6s9-2 12-6" fill="none" stroke="${c.c2}" stroke-width="3.5"/><path d="M14 92l9-12M86 92l-9-12" stroke="${c.c2}" stroke-width="3" opacity=".85"/><text x="50" y="97" font-size="15" font-weight="800" text-anchor="middle" fill="${c.c2}" font-family="system-ui,sans-serif">${o.kit || ''}</text>` : '';
+  const helm = o.gk ? `<path d="M30 47c-1-17 8-27 20-27s21 10 20 27l-3 1c0-13-7-21-17-21s-17 8-17 21z" fill="${c.c1}" stroke="${c.c2}" stroke-width="1.5"/><g stroke="#d7dbe0" stroke-width="1.5" fill="none"><path d="M34 40q16-4 32 0M33 49q17 3 34 0M35 58q15 5 30 0"/><path d="M42 34v32M50 33v35M58 34v32"/></g>` : '';
+  const extra = o.extra && o.outfit !== 2 ? `<path d="M40 76c1 8 4 13 8 16M60 76c-1 8-4 13-8 16" stroke="${c.c2 === '#ffffff' || c.c2 === '#fff' ? '#222' : c.c2}" stroke-width="1.3" fill="none"/><rect x="45" y="91" width="10" height="5" rx="2.5" fill="#c9ced6" stroke="#8a929e" stroke-width=".8"/>` : '';
+  const brow = o.hair === 0 && o.hc >= 6 ? '#9a9a9a' : hc;
+  return `<svg class="cav" viewBox="0 0 100 100" style="width:${sz}px;height:${sz}px"><defs><clipPath id="cvc${sz}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#cvc${sz})"><rect width="100" height="100" fill="#1c2533"/>${o.kit != null ? kit : body}
+   <rect x="44" y="62" width="12" height="15" rx="4" fill="${sk}"/><path d="M44 70c3 3 9 3 12 0v5c-3 2-9 2-12 0z" fill="${sh}"/>
+   <ellipse cx="32.5" cy="47" rx="3.2" ry="4.6" fill="${sk}"/><ellipse cx="67.5" cy="47" rx="3.2" ry="4.6" fill="${sk}"/>
+   <ellipse cx="50" cy="45" rx="17.5" ry="21" fill="${sk}"/>${o.gk ? '' : hair}${beard}
+   <path d="M38 39q4-2.5 8 0M54 39q4-2.5 8 0" stroke="${brow}" stroke-width="2" fill="none" stroke-linecap="round"/>
+   <ellipse cx="42" cy="45" rx="1.9" ry="2.1" fill="#222"/><ellipse cx="58" cy="45" rx="1.9" ry="2.1" fill="#222"/>
+   <path d="M50 47l-2 6h3.5" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.3" stroke-linecap="round"/>${mouth}${gl}${o.kit != null ? '' : extra}${helm}</g></svg>`;
+}
+function coachAv(sz) { return cavSVG(S && S.cav, sz, S && me()); }
+
+function cavEditor() {
+  const o = Object.assign(cavDef(), S.cav || {});
+  const sw = (k, arr) => `<div class="cvrow"><span>${k === 'skin' ? 'Tom de pele' : 'Cor do cabelo'}</span><div class="cvsw">${arr.map((col, i) => `<button class="sw ${o[k] === i ? 'on' : ''}" data-cv="${k}" data-i="${i}" style="background:${col}" title="${i}"></button>`).join('')}</div></div>`;
+  const ch = (k, lbl) => `<div class="cvrow"><span>${lbl}</span><div class="cvch">${CAV[k].map((t, i) => `<button class="chip ${o[k] === i ? 'on' : ''}" data-cv="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`;
+  modal(`<div class="cved"><h3>O teu avatar</h3><div class="cvgrid"><div class="cvprev"><div id="cvPrev">${cavSVG(o, 170, me())}</div><label class="small">Nome do treinador<input id="cvNm" value="${esc(S.coach)}" maxlength="40"></label><button class="btn ghost small" id="cvRnd">🎲 Aleatório</button></div>
+   <div class="cvopts">${sw('skin', CAV.skin)}${ch('hair', 'Cabelo')}${sw('hc', CAV.hc)}${ch('beard', 'Barba')}${ch('glasses', 'Óculos')}${ch('mouth', 'Expressão')}${ch('outfit', 'Roupa')}${ch('extra', 'Acessório')}</div></div>
+   <p class="muted small">A roupa usa as cores do clube que estás a treinar.</p><div class="row end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="cvOk">Guardar avatar</button></div></div>`);
+  const upd = () => { $('#cvPrev').innerHTML = cavSVG(o, 170, me()); document.querySelectorAll('[data-cv]').forEach((b) => b.classList.toggle('on', o[b.dataset.cv] === +b.dataset.i)); };
+  document.querySelectorAll('[data-cv]').forEach((b) => (b.onclick = () => { o[b.dataset.cv] = +b.dataset.i; upd(); }));
+  $('#cvRnd').onclick = () => { for (const k of Object.keys(CAV)) o[k] = Math.floor(Math.random() * CAV[k].length); upd(); };
+  $('#cvOk').onclick = () => { S.cav = Object.assign({}, o); const n = $('#cvNm').value.trim(); if (n) S.coach = n; save(); closeModal(); render(); toast('Avatar guardado'); };
+}
+
+// ---------- onde aparece ----------
+const _tabCarreiraA = tabCarreira;
+tabCarreira = function () {
+  _tabCarreiraA(); const K = S.career; const m = $('#main');
+  m.insertAdjacentHTML('afterbegin', `<div class="card cvcard">${coachAv(120)}<div><h2>${esc(S.coach)}</h2><p class="muted">Treinador do ${esc(me().name)}${S.nt && S.nt.coach ? ' · selecionador de ' + esc(NTS[S.nt.coach].n) : ''}</p><p class="small">${K.j} jogos oficiais · ${K.v} vitórias · ${K.titles.length} título(s) · ${K.clubs.length} clube(s)</p><button class="btn pri small" id="cvEd">${S.cav ? 'Editar avatar' : 'Criar avatar'}</button></div></div>`);
+  $('#cvEd').onclick = cavEditor;
+};
+const _coachTxtA = coachTxt;
+coachTxt = function (c) { return S && c && c.id === S.clubId ? `<span class="cvin">${coachAv(22)} Treinador: ${esc(S.coach)}</span>` : _coachTxtA(c); };
+const _renderHubA = renderHub;
+renderHub = function () {
+  _renderHubA();
+  const f = document.querySelector('.sfoot'); if (f) { f.insertAdjacentHTML('afterbegin', `<button class="cvbtn" id="cvSb" title="Editar avatar">${coachAv(38)}</button>`); $('#cvSb').onclick = cavEditor; }
+  if (!S.cav && (UI.tab || 'inicio') === 'inicio' && S.phase && $('#main') && !S.cavSkip) {
+    $('#main').insertAdjacentHTML('afterbegin', `<div class="card cvnudge">${cavSVG(cavDef(), 54, me())}<div><b>Cria o teu avatar de treinador</b><p class="muted small">Escolhe o visual com que apareces no banco, na carreira e no menu.</p></div><button class="btn pri small" id="cvGo">Criar avatar</button><button class="btn ghost small" id="cvNo">Agora não</button></div>`);
+    $('#cvGo').onclick = cavEditor; $('#cvNo').onclick = () => { S.cavSkip = true; save(); renderHub(); };
+  }
+};
+
+// ---------- retratos dos jogadores (desenhados com as cores do clube) ----------
+function playerLook(p) {
+  const h = hashS(p.id + p.name); const age = p.age || 25; const r = (k, n) => (((h >>> k) ^ (h >>> (k + 11))) >>> 0) % n;
+  const young = ['Curto', 'Topete', 'Médio', 'Encaracolado', 'Risca ao lado', 'Rapado', 'Curto', 'Topete'];
+  const old = ['Curto', 'Entradas', 'Rapado', 'Risca ao lado', 'Careca', 'Curto', 'Entradas', 'Médio'];
+  const hairN = (age >= 31 ? old : young)[r(3, 8)];
+  let hc = r(9, 6); if (age >= 35 && r(13, 3) === 0) hc = 6;
+  const beard = age < 19 ? 0 : [0, 0, 1, 1, 4, 3, 5, 2][r(17, 8)];
+  const sr = r(0, 100); const skin = [22, 46, 64, 77, 86, 93, 97, 100].findIndex((t) => sr < t);
+  return { skin, hc, hair: CAV.hair.indexOf(hairN), beard, glasses: 0, mouth: r(21, 3) === 0 ? 1 : 0, kit: p.num || '', gk: p.pos === 'GR' };
+}
+avatar = function (p, sz = 30) {
+  if (p.photo) return `<img class="av" src="${p.photo}" style="width:${sz}px;height:${sz}px" alt="">`;
+  const c = (S || DB0).clubs[p.club] || { c1: '#777', c2: '#fff' };
+  return cavSVG(playerLook(p), sz, c).replace('class="cav"', 'class="av"');
+};
 // ===== Ringue Manager — lógica de carreira + interface =====
 const KEY = 'ringue-manager-v1';
 let S = null;
