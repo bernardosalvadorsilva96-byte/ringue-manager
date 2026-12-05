@@ -3036,14 +3036,14 @@ function tabPrancheta() {
 const COM_SLOTS = [['principal', 'Frente da camisola', 0.3], ['manga', 'Manga', 0.1], ['calcoes', 'Calções', 0.08], ['piso', 'Piso do ringue', 0.12], ['tabelas', 'Tabelas', 0.15]];
 const COM_BRANDS = ['Oeste Verde Energia', 'Tejo Construções', 'Caixa Ribeiro', 'Vale Frio Lacticínios', 'Moinho Azul', 'Serra Alta Transportes', 'Nortefibra', 'Solmar Imobiliária', 'Quinta do Sobral', 'Farol Telecom', 'Atalaia Seguros', 'Padaria Estrela', 'Metalúrgica Lis', 'Horizonte Viagens', 'Talhos Ribamar', 'AutoCentro Lusa', 'Clínica Bem-Estar', 'Pedreiras do Sul'];
 const COM_INVEST = [['Grupo Atlas Capital', 'fundo de investimento'], ['Manuel Teixeira', 'empresário da construção'], ['Família Brandão', 'industriais do calçado'], ['Rui Valadares', 'ex-jogador e empresário'], ['Oceano Sports Holding', 'grupo internacional'], ['Ana Cordeiro', 'empresária do turismo']];
-const COM_SUP = [ // marcas fictícias (só nomes, sem logótipos; os efeitos são do jogo)
-  { id: 'reno', n: 'Rodaforte', d: 'Patins, sticks e proteções', eff: { pat: 1.0, rem: 0.8 }, k: 0.75, txt: '+ patinagem e remate' },
-  { id: 'azemad', n: 'Stickmar', d: 'Sticks, rodas e equipamentos', eff: { rem: 1.2, tec: 0.8 }, k: 0.7, txt: '+ remate e técnica' },
-  { id: 'toor', n: 'Ibéria Rink', d: 'Material de hóquei em patins', eff: { pas: 1.0, tec: 0.6 }, k: 0.85, txt: '+ passe e técnica' },
-  { id: 'tvd', n: 'Guardião', d: 'Material de hóquei em patins', eff: { ref: 1.2, col: 1.0 }, k: 0.85, txt: '+ guarda-redes (reflexos e colocação)' },
-  { id: 'jet', n: 'Quadline', d: 'Material de hóquei em patins', eff: { pat: 0.8, fis: 0.8 }, k: 0.9, txt: '+ patinagem e físico' },
-  { id: 'etissport', n: 'Oeste Pro', d: 'Equipamentos de jogo e treino', eff: { fis: 0.6 }, k: 1.25, txt: 'contrato mais rentável, + físico ligeiro' },
-  { id: 'rollerone', n: 'Rolltec', d: 'Patins e componentes', eff: { pat: 1.5 }, k: 0.75, txt: '+ patinagem' },
+const COM_SUP = [ // marcas de material indicadas pelo treinador (só nomes, sem logótipos; os efeitos são do jogo)
+  { id: 'reno', n: 'Reno', d: 'Patins, sticks e proteções', eff: { pat: 1.0, rem: 0.8 }, k: 0.75, txt: '+ patinagem e remate' },
+  { id: 'azemad', n: 'Azemad', d: 'Sticks, rodas e equipamentos', eff: { rem: 1.2, tec: 0.8 }, k: 0.7, txt: '+ remate e técnica' },
+  { id: 'toor', n: 'Toor', d: 'Material de hóquei em patins', eff: { pas: 1.0, tec: 0.6 }, k: 0.85, txt: '+ passe e técnica' },
+  { id: 'tvd', n: 'TVD', d: 'Material de hóquei em patins', eff: { ref: 1.2, col: 1.0 }, k: 0.85, txt: '+ guarda-redes (reflexos e colocação)' },
+  { id: 'jet', n: 'JET', d: 'Material de hóquei em patins', eff: { pat: 0.8, fis: 0.8 }, k: 0.9, txt: '+ patinagem e físico' },
+  { id: 'etissport', n: 'Etissport', d: 'Equipamentos de jogo e treino', eff: { fis: 0.6 }, k: 1.25, txt: 'contrato mais rentável, + físico ligeiro' },
+  { id: 'rollerone', n: 'Roller One', d: 'Patins e componentes', eff: { pat: 1.5 }, k: 0.75, txt: '+ patinagem' },
 ];
 function comRng() { return Math.random(); }
 function comBase() { const F = S.fin; return Math.max(3000, S.com.base0 || F.spons); }
@@ -3086,6 +3086,7 @@ function comSeasonEnd() {
   mail('Departamento comercial', 'Novas propostas comerciais', 'Há ' + K.offers.length + ' propostas para analisar (patrocínios' + (K.offers.some((o) => o.slot === 'naming') ? ', naming' : '') + (K.offers.some((o) => o.slot === 'investidor') ? ', investidores' : '') + '). Vê em Clube › Comercial.');
 }
 function tabComercial() {
+  if (S.com && S.com.supplier) { const d = COM_SUP.find((x) => x.id === S.com.supplier.id); if (d) S.com.supplier.n = d.n; }
   const K = comInit(); const F = S.fin; const c = me(); const sum = (K.base0 * 0.5);
   const row = (o) => `<div class="cmo"><div><b>${esc(o.brand)}</b><small>${o.slot === 'investidor' ? esc(o.who) + ' · ' + o.stake + '% do clube · exige: ' + esc(o.goal) : o.yrs + ' época(s)'}${o.kind ? ' · naming do ' + o.kind : ''}</small></div><span class="cmv">${eur(o.val)}${o.slot === 'investidor' ? '' : '<small>/época</small>'}</span><button class="btn small pri" data-acc="${o.id}">Aceitar</button></div>`;
   const cur = (d, lbl) => d ? `<div class="cmd"><b>${esc(d.brand)}</b><small>${eur(d.val)}/época · ${d.left} época(s)</small></div>` : `<div class="cmd muted small">Sem ${lbl}</div>`;
@@ -3117,7 +3118,7 @@ endSeason = function () { if (S.com && S.com.club === S.clubId) comSeasonEnd(); 
 // assinados em Comercial; os outros clubes têm patrocinadores fictícios fixos.
 function clubSpons(name) {
   const c = Object.values(S.clubs).find((x) => x.name === name); if (!c) return null;
-  if (c.id === S.clubId && S.com && S.com.club === S.clubId) { const D = S.com.deals || {}; const o = {}; for (const [k] of COM_SLOTS) o[k] = D[k] ? D[k].brand : null; o.sup = S.com.supplier ? S.com.supplier.n : null; return o; }
+  if (c.id === S.clubId && S.com && S.com.club === S.clubId) { const D = S.com.deals || {}; const o = {}; for (const [k] of COM_SLOTS) o[k] = D[k] ? D[k].brand : null; if (S.com.supplier) { const d = COM_SUP.find((x) => x.id === S.com.supplier.id); if (d) S.com.supplier.n = d.n; } o.sup = S.com.supplier ? S.com.supplier.n : null; return o; }
   const h = hashS(c.id) >>> 0; const L = COM_BRANDS.length; const pick = (i) => COM_BRANDS[(h + i * 7) % L];
   const big = LF[c.lg] >= 1; return { sup: COM_SUP[(h >> 3) % COM_SUP.length].n, principal: pick(0), manga: big ? pick(1) : null, calcoes: big || h % 3 === 0 ? pick(2) : null, piso: pick(3), tabelas: pick(4) };
 }
