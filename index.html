@@ -3373,6 +3373,7 @@ renderMatch = function () {
 // =================== MOTOR GRÁFICO 3D (WebGL / three.js) ===================
 // Pavilhão completo em 3D: ringue de madeira envernizada com cantos arredondados, tabelas com publicidade,
 // balizas com rede, bancadas com público, luzes com sombras, atletas articulados e animados (patinagem, remate).
+const PISO_N = { madeira: 'madeira', cinza: 'cinzento', claro: 'claro' };
 let G3 = null; // { r, scene, cam, key, rigs, ... }
 function g3Supported() { if (typeof THREE === 'undefined') return false; if (G3 && G3.fail) return false; return true; }
 function g3Mat(color, o) { G3.mats = G3.mats || {}; const k = color + JSON.stringify(o || {}); if (!G3.mats[k]) G3.mats[k] = new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7, metalness: 0 }, o || {})); return G3.mats[k]; }
@@ -3383,12 +3384,12 @@ function g3FloorTex(home, piso) {
   const W = 2048, H = 1024, k = W / 40; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   let s = 3; const R = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const tones = ['#c4915a', '#bd8a52', '#c99a63', '#b7834c', '#cf9f68', '#c08d56', '#b98650'];
-  const ph = k * 0.09; const claro = piso === 'claro';
-  if (claro) { g.fillStyle = '#ecebe6'; g.fillRect(0, 0, W, H); for (let i = 0; i < 14000; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '120,120,120' : '255,255,255'},${0.03 + R() * 0.04})`; g.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2); } } else {
+  const ph = k * 0.09; const claro = piso === 'claro' || piso === 'cinza';
+  if (claro) { g.fillStyle = piso === 'cinza' ? '#dcdddb' : '#ecebe6'; g.fillRect(0, 0, W, H); for (let i = 0; i < 14000; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '120,120,120' : '255,255,255'},${0.03 + R() * 0.04})`; g.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2); } } else {
   for (let y = 0; y < H; y += ph) { let x = -R() * k * 3; while (x < W) { const l = k * (1.2 + R() * 2.4); g.fillStyle = tones[Math.floor(R() * tones.length)]; g.fillRect(x, y, l + 1, ph + 0.5); g.fillStyle = 'rgba(70,40,15,.25)'; g.fillRect(x, y, 1, ph); x += l; } g.fillStyle = 'rgba(70,40,15,.18)'; g.fillRect(0, y, W, 0.8); }
   for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '90,55,20' : '235,200,150'},${0.03 + R() * 0.05})`; g.fillRect(R() * W, R() * H, k * (0.3 + R() * 1.2), 0.7 + R()); } }
   // linhas (medidas do motor de jogo)
-  const X = (u) => u * k, Y = (v) => v * k; const lc = claro ? '#b23a52' : '#fbfbf7'; g.strokeStyle = lc; g.fillStyle = lc; g.lineWidth = k * (claro ? 0.06 : 0.08);
+  const X = (u) => u * k, Y = (v) => v * k; const lc = piso === 'cinza' ? '#c8102e' : claro ? '#b23a52' : '#fbfbf7'; g.strokeStyle = lc; g.fillStyle = lc; g.lineWidth = k * (claro ? 0.06 : 0.08);
   g.beginPath(); g.moveTo(X(20), 0); g.lineTo(X(20), H); g.stroke();
   g.beginPath(); g.arc(X(20), Y(10), 3 * k, 0, 7); g.stroke(); g.beginPath(); g.arc(X(20), Y(10), k * 0.12, 0, 7); g.fill();
   for (const sd of [0, 1]) {
@@ -3400,8 +3401,15 @@ function g3FloorTex(home, piso) {
     g.beginPath(); g.arc(X(gx), Y(10), 1.5 * k, sd ? Math.PI / 2 : -Math.PI / 2, sd ? Math.PI * 1.5 : Math.PI / 2); g.stroke();
   }
   // emblema genérico no círculo central
-  g.globalAlpha = 0.22; g.fillStyle = home; g.beginPath(); g.arc(X(20), Y(10), 2.2 * k, 0, 7); g.fill(); g.globalAlpha = 1;
-  g.save(); g.translate(X(20), Y(10)); g.rotate(Math.PI); g.scale(-1, 1); g.globalAlpha = 0.35; g.font = `800 ${k * 0.9}px 'Barlow Condensed',system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('RINGUE MANAGER', 0, 0); g.restore(); g.globalAlpha = 1;
+  const ftxt = (x, y, t, sz, fg, bg, w, h, rot) => { g.save(); g.translate(X(x), Y(y)); g.scale(1, -1); g.rotate(Math.PI); g.scale(-1, 1); g.scale(1, -1); if (rot) g.rotate(rot); if (bg) { g.globalAlpha = 0.85; g.fillStyle = bg; g.fillRect(-w * k / 2, -h * k / 2, w * k, h * k); } g.globalAlpha = 0.9; g.fillStyle = fg; g.font = `800 ${sz * k}px 'Barlow Condensed',system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(t).width; const sx = w ? Math.min(1, (w * k * 0.9) / tw) : 1; g.scale(sx, 1); g.fillText(t, 0, 0); g.restore(); g.globalAlpha = 1; };
+  // círculo central com o emblema do clube da casa (como nos pavilhões portugueses)
+  g.globalAlpha = 0.9; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(20), Y(10), 2.6 * k, 0, 7); g.fill(); g.fillStyle = home; g.beginPath(); g.arc(X(20), Y(10), 2.45 * k, 0, 7); g.fill(); g.globalAlpha = 1;
+  g.fillStyle = cvShade(home, -0.25); g.beginPath(); g.moveTo(X(20) - 1.3 * k, Y(10) - 1.2 * k); g.lineTo(X(20) + 1.3 * k, Y(10) - 1.2 * k); g.lineTo(X(20) + 1.3 * k, Y(10) + 0.2 * k); g.quadraticCurveTo(X(20) + 1.3 * k, Y(10) + 1.3 * k, X(20), Y(10) + 1.7 * k); g.quadraticCurveTo(X(20) - 1.3 * k, Y(10) + 1.3 * k, X(20) - 1.3 * k, Y(10) + 0.2 * k); g.closePath(); g.fill();
+  ftxt(20, 10.1, (G3.homeShort || '').toUpperCase(), 1.0, '#ffffff');
+  // autocolantes de patrocinadores pintados no chão
+  ftxt(11.5, 3.2, 'RINGUE MANAGER', 0.75, '#ffffff', '#0f2a4a', 6, 1.2); ftxt(28.5, 3.2, 'HÓQUEI EM PATINS', 0.75, '#ffffff', home, 6, 1.2);
+  ftxt(11.5, 16.8, 'FAIR PLAY', 0.75, '#0f2a4a', '#f2f2f2', 5, 1.1); ftxt(28.5, 16.8, 'ÉPOCA 2026/27', 0.75, '#ffffff', '#12304f', 5, 1.1);
+  ftxt(20, 6.1, 'RINGUE MANAGER', 0.55, cvShade(home, -0.2)); 
   return c;
 }
 function g3AdTex(txt, bg, fg) { const c = document.createElement('canvas'); c.width = 512; c.height = 80; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, 512, 80); g.fillStyle = fg; g.font = "800 46px 'Barlow Condensed',system-ui"; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width; g.save(); g.translate(256, 42); g.scale(Math.min(1, 470 / w), 1); g.fillText(txt, 0, 0); g.restore(); return c; }
@@ -3409,6 +3417,7 @@ function g3NumTex(num, c1, c2) { G3.nt = G3.nt || {}; const key = num + c1 + c2;
 function g3RoundShape(r, grow) { const sh = new THREE.Shape(); const x0 = -grow, y0 = -grow, x1 = 40 + grow, y1 = 20 + grow, rr = r + grow; const P2 = (x, y) => [x - 20, y - 10]; sh.moveTo(...P2(x0 + rr, y0)); sh.lineTo(...P2(x1 - rr, y0)); sh.absarc(x1 - rr - 20, y0 + rr - 10, rr, -Math.PI / 2, 0, false); sh.lineTo(...P2(x1, y1 - rr)); sh.absarc(x1 - rr - 20, y1 - rr - 10, rr, 0, Math.PI / 2, false); sh.lineTo(...P2(x0 + rr, y1)); sh.absarc(x0 + rr - 20, y1 - rr - 10, rr, Math.PI / 2, Math.PI, false); sh.lineTo(...P2(x0, y0 + rr)); sh.absarc(x0 + rr - 20, y0 + rr - 10, rr, Math.PI, Math.PI * 1.5, false); return sh; }
 
 function g3Build(m, cols) {
+  G3.homeShort = m.T[0].short; G3.homeName = m.T[0].name;
   const S3 = new THREE.Scene(); S3.background = new THREE.Color('#0b1018'); S3.fog = new THREE.Fog('#0b1018', 45, 90);
   const home = cols[0][0], away = cols[1][0];
   // luzes do pavilhão
@@ -3420,7 +3429,7 @@ function g3Build(m, cols) {
   const fg = new THREE.ShapeGeometry(g3RoundShape(1.6, 0), 24); const uv = fg.attributes.uv, pos = fg.attributes.position; for (let i = 0; i < uv.count; i++) { const x = pos.getX(i) + 20, y = pos.getY(i) + 10; uv.setXY(i, x / 40, 1 - y / 20); }
   const ft = g3Tex(g3FloorTex(home, S.piso || 'madeira')); const floor = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.32, metalness: 0.02 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S3.add(floor);
   // tabelas (segmentos à volta dos cantos arredondados); a do lado da câmara fica translúcida
-  const RRp = rinkRR(1.6); const bw = g3Mat('#eef1f4', { roughness: 0.55, side: THREE.DoubleSide }), bnear = new THREE.MeshStandardMaterial({ color: '#eef1f4', roughness: 0.5, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }), railM = g3Mat('#9aa3ad', { metalness: 0.6, roughness: 0.35 });
+  const RRp = rinkRR(1.6); const bw = g3Mat('#eef1f4', { roughness: 0.55, side: THREE.DoubleSide }), bnear = new THREE.MeshStandardMaterial({ color: '#eef1f4', roughness: 0.5, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }), railM = g3Mat(home, { metalness: 0.2, roughness: 0.4 });
   for (let i = 0; i < RRp.length; i++) { const a2 = RRp[i], c2 = RRp[(i + 1) % RRp.length]; const A = g3P(a2[0], a2[1], 0), Cc = g3P(c2[0], c2[1], 0); const len = A.distanceTo(Cc); if (len < 0.01) continue; const near = (a2[1] + c2[1]) / 2 < 1.2;
     const wl = new THREE.Mesh(new THREE.PlaneGeometry(len + 0.02, 1), near ? bnear : bw); wl.position.set((A.x + Cc.x) / 2, 0.5, (A.z + Cc.z) / 2); wl.rotation.y = -Math.atan2(Cc.z - A.z, Cc.x - A.x); if (!near) { wl.receiveShadow = true; } S3.add(wl);
     if (!near) { const kp = new THREE.Mesh(new THREE.PlaneGeometry(len + 0.02, 0.14), g3Mat('#f2c230', { roughness: 0.5, side: THREE.DoubleSide })); kp.position.set(wl.position.x, 0.07, wl.position.z); kp.rotation.y = wl.rotation.y; kp.translateZ(0.006); S3.add(kp); }
@@ -3447,6 +3456,10 @@ function g3Build(m, cols) {
   const seat = g3Mat('#1f2733', { roughness: 0.9 }); for (let r = 0; r < 12; r++) { const st = new THREE.Mesh(new THREE.BoxGeometry(64, 0.62, 0.9), seat); st.position.set(0, 0.95 + r * 0.6, -(11.6 + r * 0.88)); st.receiveShadow = true; S3.add(st); }
   for (const sd of [-1, 1]) for (let r = 0; r < 8; r++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.62, 30), seat); st.position.set(sd * (21.8 + r * 0.88), 0.95 + r * 0.6, -3); S3.add(st); }
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(90, 26), g3Mat('#151c27', { roughness: 1 })); wall.position.set(0, 12, -23); S3.add(wall);
+  { const roofM = new THREE.LineBasicMaterial({ color: 0x3a4250 }); const pts = []; for (let x = -36; x <= 36; x += 3) { pts.push(new THREE.Vector3(x, 15, -24), new THREE.Vector3(x, 17.5, 14)); } for (let z = -24; z <= 14; z += 2.5) { pts.push(new THREE.Vector3(-36, 15 + (z + 24) / 38 * 2.5, z), new THREE.Vector3(36, 15 + (z + 24) / 38 * 2.5, z)); } for (let x = -36; x < 36; x += 3) for (let z = -24; z < 14; z += 5) { pts.push(new THREE.Vector3(x, 15 + (z + 24) / 38 * 2.5, z), new THREE.Vector3(x + 3, 15 + (z + 26.5) / 38 * 2.5, z + 2.5)); } S3.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), roofM));
+    const led = new THREE.MeshBasicMaterial({ color: 0xffffff }); for (let x = -15; x <= 15; x += 6) for (let z = -12; z <= 8; z += 5) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 12), led); l.position.set(x, 13.5, z); S3.add(l); }
+    const bn = [[(G3.homeName || '').toUpperCase(), home, '#fff'], ['RINGUE MANAGER', '#0f2a4a', '#fff'], ['HÓQUEI EM PATINS', '#f2f2f2', '#0f2a4a'], ['PLACARD', '#12304f', '#fff'], ['FEDERAÇÃO DE PATINAGEM', '#f2f2f2', home]];
+    bn.forEach(([t, b2, f2], i) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.6), new THREE.MeshBasicMaterial({ map: g3Tex(g3AdTex(t, b2, f2)) })); p.position.set(-24 + i * 12, 9.6, -22.9); S3.add(p); }); }
   for (let i = -3; i <= 3; i++) { const lp = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.15, 1), new THREE.MeshBasicMaterial({ color: 0xfff6e0 })); lp.position.set(i * 7, 15, -2); S3.add(lp); }
   const R = mulberry(5); const seatsP = []; for (let r = 0; r < 12; r++) for (let x = -31; x <= 31; x += 0.62) if (R() < 0.82) seatsP.push([x + (R() - 0.5) * 0.1, 1.27 + r * 0.6, -(11.5 + r * 0.88), R()]);
   for (const sd of [-1, 1]) for (let r = 0; r < 8; r++) for (let z = -17; z <= 11; z += 0.62) if (R() < 0.7) seatsP.push([sd * (21.8 + r * 0.88), 1.27 + r * 0.6, z, R()]);
@@ -3621,8 +3634,25 @@ function g3Render(m) {
   const proj = (v) => { const p = v.clone().project(G3.cam); return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * H, p.z]; };
   MS.scr = scr.map(([R, e]) => { const f = proj(R.root.position), hh = proj(R.root.position.clone().add(new THREE.Vector3(0, 1.75, 0))); return [f[0], (f[1] + hh[1]) / 2, Math.abs(f[1] - hh[1]) / 1.75, e, hh]; });
   if (own) { const s = MS.scr.find((z) => z[3] === own); if (s) { const nm = sn(own.p) || ''; if (nm) { const fs = Math.max(12, Math.min(20, W / 70)); ctx.font = `700 ${fs}px system-ui`; const w = ctx.measureText(nm).width + fs * 1.4; const x = s[0] - w / 2, y = s[4][1] - fs * 2.2; ctx.fillStyle = 'rgba(8,12,20,.85)'; ctx.beginPath(); ctx.roundRect(x, y, w, fs * 1.6, fs * 0.4); ctx.fill(); ctx.fillStyle = cols[own.side][0]; ctx.fillRect(x, y, fs * 0.35, fs * 1.6); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(nm, s[0] + fs * 0.2, y + fs * 0.8); } } }
+  if (S.anal) g3Analysis(ctx, m, proj, cols, W);
   g3Overlay(ctx, m, W, H, cols);
   return true;
+}
+function g3Analysis(ctx, m, proj, cols, W) {
+  const b = m.ball; const own = b.owner || null; const side = own ? own.side : m.possSide ? m.possSide() : 0; const A = m.T[side], D = m.T[1 - side];
+  const RP = new Map((MS.scr || []).map((z) => [z[3], z])); const P2 = (x, y, e) => { const z = e && RP.get(e); return z ? [z[0], z[1] + z[2] * 0.85] : proj(g3P(x, y, 0.02)); }; const lw = Math.max(2, W / 500);
+  const segD = (ax, ay, bx2, by2, px, py) => { const dx = bx2 - ax, dy = by2 - ay, L = dx * dx + dy * dy || 1; const t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1); return Math.hypot(ax + dx * t - px, ay + dy * t - py); };
+  // marcação individual: cada defensor ligado ao atacante mais próximo
+  ctx.setLineDash([lw * 2, lw * 2]); ctx.lineWidth = lw * 0.8; ctx.strokeStyle = 'rgba(230,60,60,.75)';
+  for (const d of D.rink) { if (d.gk) continue; let best = null, bd = 4; for (const a of A.rink) { if (a.gk) continue; const dd = Math.hypot(a.x - d.x, a.y - d.y); if (dd < bd) { bd = dd; best = a; } } if (best) { const p = P2(d.x, d.y, d), q = P2(best.x, best.y, best); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }
+  ctx.setLineDash([]);
+  if (own) {
+    // linhas de passe: verde se livre, vermelho se um defensor a corta
+    for (const a of A.rink) { if (a === own || a.gk) continue; const blocked = D.rink.some((d) => segD(own.x, own.y, a.x, a.y, d.x, d.y) < 0.8); const p = P2(own.x, own.y, own), q = P2(a.x, a.y, a); ctx.strokeStyle = blocked ? 'rgba(255,90,70,.55)' : 'rgba(80,230,120,.9)'; ctx.lineWidth = blocked ? lw * 0.8 : lw * 1.4; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); const ang = Math.atan2(q[1] - p[1], q[0] - p[0]); const hd = lw * 4; ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] - Math.cos(ang - 0.4) * hd, q[1] - Math.sin(ang - 0.4) * hd); ctx.lineTo(q[0] - Math.cos(ang + 0.4) * hd, q[1] - Math.sin(ang + 0.4) * hd); ctx.fill(); }
+    // apoios e largura
+    const [ou] = m.U(side, own.x, own.y); const fs = Math.max(11, W / 95); ctx.font = `700 ${fs}px system-ui`; ctx.textAlign = 'center';
+    for (const a of A.rink) { if (a === own || a.gk) continue; const [au, av] = m.U(side, a.x, a.y); const tag = au < ou - 1.5 ? 'apoio defensivo' : Math.abs(av - 10) > 7 ? 'largura' : au > ou + 1 ? 'apoio ofensivo' : ''; if (!tag) continue; const z = RP.get(a); const q = z ? [z[4][0], z[4][1] - fs * 0.6] : proj(g3P(a.x, a.y, 2.15)); const w = ctx.measureText(tag).width + fs; ctx.fillStyle = 'rgba(10,40,20,.8)'; ctx.fillRect(q[0] - w / 2, q[1] - fs, w, fs * 1.5); ctx.fillStyle = '#7CFC9A'; ctx.fillText(tag, q[0], q[1] - fs * 0.2); }
+  }
 }
 function g3Overlay(ctx, m, W, H, cols) {
   const T = m.T, b = m.ball;
@@ -3653,7 +3683,7 @@ sizeCanvas = function () { _sizeM3(); if (camMode() === '2d') { if (G3 && G3.r) 
 const _renderMatchG3 = renderMatch;
 renderMatch = function () {
   _renderMatchG3(); const cs = document.querySelector('.camsel'); if (cs && !cs.querySelector('[data-cam=baliza]')) { cs.querySelector('[data-cam="2d"]').insertAdjacentHTML('beforebegin', `<button class="btn ${camMode() === 'baliza' ? 'on' : ''}" data-cam="baliza">🥅 Baliza</button>`); cs.querySelector('[data-cam=baliza]').onclick = (e) => { S.cam3 = 'baliza'; document.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('on', x === e.currentTarget)); sizeCanvas(); }; }
-  if (cs && !cs.querySelector('#bPiso')) { cs.insertAdjacentHTML('beforeend', `<button class="btn" id="bPiso" title="Tipo de piso do ringue">🎨 Piso: ${S.piso === 'claro' ? 'claro' : 'madeira'}</button>`); $('#bPiso').onclick = () => { S.piso = S.piso === 'claro' ? 'madeira' : 'claro'; $('#bPiso').textContent = '🎨 Piso: ' + (S.piso === 'claro' ? 'claro' : 'madeira'); if (G3) G3.key = null; }; }
+  if (cs && !cs.querySelector('#bPiso')) { cs.insertAdjacentHTML('beforeend', `<button class="btn" id="bPiso" title="Tipo de piso do ringue">🎨 Piso: ${PISO_N[S.piso || 'madeira']}</button><button class="btn ${S.anal ? 'on' : ''}" id="bAnal" title="Linhas de passe, marcações, apoios e largura">📐 Análise</button>`); $('#bPiso').onclick = () => { const o = ['madeira', 'cinza', 'claro']; S.piso = o[(o.indexOf(S.piso || 'madeira') + 1) % 3]; $('#bPiso').textContent = '🎨 Piso: ' + PISO_N[S.piso]; if (G3) G3.key = null; }; $('#bAnal').onclick = (e) => { S.anal = !S.anal; e.currentTarget.classList.toggle('on', !!S.anal); }; }
   if (G3) G3.lastW = null; window.addEventListener('resize', () => { if (G3) G3.lastW = null; });
 };
 // ===== Ringue Manager — lógica de carreira + interface =====
