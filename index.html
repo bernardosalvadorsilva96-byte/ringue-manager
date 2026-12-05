@@ -4048,7 +4048,7 @@ function g3Render(m) {
   const own = b.owner; G3.ringOwn.visible = !!own; if (own) { if (G3.ownRig) { G3.ringOwn.position.copy(G3.ownRig.root.position); G3.ringOwn.position.y = 0.012; } else G3.ringOwn.position.copy(g3P(own.x, own.y, 0.012)); }
   const selE = MS.sel && [...T[0].rink, ...T[1].rink].find((x) => x.p.id === MS.sel); G3.ringSel.visible = !!selE; if (selE) G3.ringSel.position.copy(g3P(selE.x, selE.y, 0.014));
   // público salta nos golos
-  const gN = (m.goals || []).length; if (gN !== G3.cgN) { if (G3.cgN != null && m.goals[gN - 1]) { G3.jump = 3; const g = m.goals[gN - 1]; G3.celeb = { side: g.side != null ? g.side : (g.sc && T[0].rink.some((x) => x.p === g.sc) ? 0 : 1), t: 3.2, sc: g.sc }; } G3.cgN = gN; }
+  const gN = (m.goals || []).length; if (m.goals && gN !== G3.cgN) { if (G3.cgN != null && m.goals[gN - 1]) { G3.jump = 3; const g = m.goals[gN - 1]; G3.celeb = { side: g.side != null ? g.side : (g.sc && T[0].rink.some((x) => x.p === g.sc) ? 0 : 1), t: 3.2, sc: g.sc }; } G3.cgN = gN; }
   if (G3.celeb) { G3.celeb.t -= dt; if (G3.celeb.t <= 0) G3.celeb = null; }
   G3.jump = Math.max(0, (G3.jump || 0) - dt); G3.crowd.upd(dt, G3.jump, m.ball.x < 9 || m.ball.x > 31);
   // câmara
