@@ -304,6 +304,14 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 @media(max-width:760px){.lnm{display:none}.snm{display:inline}.match .side{min-height:0!important;height:auto!important}.momw{padding:2px 8px}}
 
 .cuphero{border-color:rgba(227,179,65,.45)!important;background:linear-gradient(135deg,rgba(120,90,20,.35),rgba(20,25,40,.6))!important}
+.pobr{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.pocol h3{margin:0 0 10px;font-size:15px}
+.poser{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.poser.me{border-color:rgba(227,179,65,.6)}
+.poser>div{display:flex;align-items:center;gap:7px;padding:3px 0;opacity:.75}
+.poser>div.w{opacity:1}.poser>div.w b{color:#e3b341}
+.poser span{width:26px;font-size:11px;color:#8b98ad}.poser b{flex:1;font-size:13px}.poser em{font-style:normal;font-weight:700;font-size:16px}
+.poser small{display:block;color:#8b98ad;font-size:11px;margin-top:4px}
 </style></head><body><div id="app"></div><script>
 // ===== Motor de jogo — hóquei em patins (ringue 40x20) =====
 const RK = { W: 40, H: 20, GL: 2.2, GW: 1.7, AD: 5.4, AW: 9 };
@@ -1302,7 +1310,7 @@ function seasonEndClub() {
   const lg = myLg(); const pos = posOf(lg, S.clubId); const B = S.board; const ok = pos <= B.target;
   B.conf = clamp(B.conf + (ok ? 20 : -25), 0, 100);
   S.career.seasons.push({ s: S.season, club: me().name, lg: LEAGUES_DEF[lg].short, pos, obj: B.txt, ok });
-  if (pos === 1) S.career.titles.push(LEAGUES_DEF[lg].name + ' ' + S.season + '/' + String(S.season + 1).slice(2));
+  if (lg === 'P' ? S.poLast === S.clubId : pos === 1) S.career.titles.push(LEAGUES_DEF[lg].name + ' ' + S.season + '/' + String(S.season + 1).slice(2));
   const F = S.fin; F.hist.push({ s: S.season, bal: F.money });
   F.tbudget = Math.max(0, Math.round(F.money * 0.3)) + (ok ? Math.round(F.spons * 0.1) : 0);
   F.spons = Math.round(F.spons * (ok ? 1.08 : 0.97));
@@ -1345,7 +1353,7 @@ function wrapSub(items, key, def, map) {
 }
 function tabEquipa() { wrapSub([['plantel', 'Plantel'], ['tatica', 'Tática'], ['jogadas', 'Quadro de jogadas'], ['treino', 'Microciclo'], ['carga', 'Carga e lesões'], ['formacao', 'Formação']], 'subE', 'plantel', { plantel: tabPlantel, tatica: tabTatica, jogadas: tabJogadas, treino: tabTreino, carga: tabCarga, formacao: tabFormacao }); }
 function tabClube() { wrapSub([['financas', 'Finanças'], ['direcao', 'Direção'], ['email', 'E-mail' + (unread() ? ' (' + unread() + ')' : '')], ['relatorios', 'Relatórios'], ['calendario', 'Calendário'], ['carreira', 'Carreira']], 'subC', 'financas', { financas: tabFinancas, direcao: tabDirecao, email: tabEmail, relatorios: tabRelatorios, calendario: tabCal, carreira: tabCarreira }); }
-function tabCompeticao() { wrapSub([['class', 'Tabela'], ['stats', 'Estatísticas'], ['taca', 'Taça de Portugal'], ['mov', 'Transferências']], 'subT', 'class', { taca: tabTaca, class: tabClass, stats: tabStats, mov: tabMoves }); }
+function tabCompeticao() { wrapSub([['class', 'Tabela'], ['playoff', 'Play-off'], ['taca', 'Taça de Portugal'], ['sup', 'Supertaça'], ['stats', 'Estatísticas'], ['mov', 'Transferências']], 'subT', 'class', { taca: tabTaca, playoff: tabPlayoff, sup: tabSup, class: tabClass, stats: tabStats, mov: tabMoves }); }
 
 function tabFinancas() {
   const F = S.fin, c = me(), wb = wageBill(c);
@@ -2212,7 +2220,7 @@ function cupDraw(ids, label, w, neutral) {
   return { label, w, fx, byes };
 }
 function buildCup(S) {
-  const ids = (lgs) => Object.values(S.clubs).filter((c) => lgs.includes(c.lg)).map((c) => c.id);
+  const ids = (lgs) => Object.values(S.clubs).filter((c) => lgs.includes(c.lg) && !/ B$/.test(c.name)).map((c) => c.id); // FPP: equipas B não participam
   S.cup = { s: S.season, pending: { r2: ids(['N', 'S']), r3: ids(['P']) }, rounds: [], done: false };
   S.cup.rounds.push(cupDraw(ids(['TNA', 'TNB', 'TSA', 'T']), '1.ª eliminatória (3.ª Divisão)', wk(2)));
 }
@@ -2220,7 +2228,7 @@ function cupWinners(r) { return [...r.byes, ...r.fx.map(winOf)]; }
 function cupAdvance() {
   const K = S.cup; if (K.done) return; const last = K.rounds[K.rounds.length - 1]; if (last.fx.some((f) => f.gh == null)) return;
   const ws = cupWinners(last); const n = K.rounds.length;
-  if (last.fx.length === 1 && !last.byes.length && /Final$/.test(last.label)) { K.done = true; K.champ = ws[0]; const c = C(ws[0]); news('Taça de Portugal ' + S.season + '/' + String(S.season + 1).slice(2) + ': ' + c.name + ' conquista a Taça!', 'big'); (S.cupHist = S.cupHist || []).push({ s: S.season, id: ws[0], name: c.name }); if (ws[0] === S.clubId) { S.career.titles.push('Taça de Portugal ' + S.season + '/' + String(S.season + 1).slice(2)); S.board.conf = Math.min(100, S.board.conf + 20); S.fin.money += 5000; } return; }
+  if (last.fx.length === 1 && !last.byes.length && /Final$/.test(last.label)) { K.done = true; K.champ = ws[0]; const c = C(ws[0]); news('Taça de Portugal ' + S.season + '/' + String(S.season + 1).slice(2) + ': ' + c.name + ' conquista a Taça!', 'big'); const ff = last.fx[0]; (S.cupHist = S.cupHist || []).push({ s: S.season, id: ws[0], name: c.name, ru: ff.h === ws[0] ? ff.a : ff.h }); if (ws[0] === S.clubId) { S.career.titles.push('Taça de Portugal ' + S.season + '/' + String(S.season + 1).slice(2)); S.board.conf = Math.min(100, S.board.conf + 20); S.fin.money += 5000; } return; }
   let next;
   if (n === 1) next = cupDraw([...ws, ...K.pending.r2], '2.ª eliminatória (entram as equipas da 2.ª Divisão)', wk(5));
   else if (n === 2) next = cupDraw([...ws, ...K.pending.r3], '3.ª eliminatória (o Placard entra isento para os 16 avos)', wk(8));
@@ -2271,7 +2279,7 @@ function tabTaca() {
   const mine = (f) => f.h === S.clubId || f.a === S.clubId;
   const row = (f) => { const w = f.gh != null ? winOf(f) : null; return `<tr class="${mine(f) ? 'me' : ''}"><td class="r nm"><span class="clkc" data-club="${f.h}">${esc(C(f.h).name)}</span> ${badge(C(f.h), 16)} <small class="muted">${esc(LEAGUES_DEF[C(f.h).lg].short)}</small></td><td class="c"><b>${f.gh == null ? '–' : f.gh + ' - ' + f.ga}</b>${f.pw != null ? '<small> g.p.</small>' : ''}</td><td class="nm">${badge(C(f.a), 16)} <span class="clkc" data-club="${f.a}">${esc(C(f.a).name)}</span> <small class="muted">${esc(LEAGUES_DEF[C(f.a).lg].short)}</small></td><td class="muted small">${w ? '→ ' + esc(C(w).short) : ''}</td></tr>`; };
   const alive = K.done ? [K.champ] : (() => { const last = K.rounds[K.rounds.length - 1]; return [...last.byes, ...last.fx.map((f) => (f.gh == null ? [f.h, f.a] : [winOf(f)])).flat()]; })();
-  $('#main').innerHTML = `<div class="card euhead"><h2>🏆 Taça de Portugal ${K.s}/${String(K.s + 1).slice(2)}</h2><p class="muted small">Todas as divisões nacionais. A 3.ª Divisão entra na 1.ª eliminatória, a 2.ª Divisão na 2.ª e o Placard na 3.ª. Jogos a uma mão, com a equipa da divisão inferior a jogar em casa; empates decididos por grandes penalidades; meias-finais e final em Final Four.</p>
+  $('#main').innerHTML = `<div class="card euhead"><h2>🏆 Taça de Portugal ${K.s}/${String(K.s + 1).slice(2)}</h2><p class="muted small">Todas as divisões nacionais, sem equipas B (regulamento da FPP). A 3.ª Divisão entra na 1.ª eliminatória, a 2.ª Divisão na 2.ª e o Placard na 3.ª. Jogos a uma mão, com a equipa da divisão inferior a jogar em casa; empates decididos por grandes penalidades; meias-finais e final em Final Four.</p>
    ${K.champ ? `<p class="champ">🏆 Vencedor: ${badge(C(K.champ), 28)} <b>${esc(C(K.champ).name)}</b></p>` : `<p class="small">Ainda em prova: <b>${alive.length}</b> equipas${alive.includes(S.clubId) ? ' — <b>a tua equipa continua em prova</b>' : ''}.</p>`}</div>
    ${K.rounds.slice().reverse().map((r) => `<div class="card"><h3>${esc(r.label)} <span class="muted small">· semana ${r.w + 1}</span></h3>${r.fx.some(mine) ? '' : ''}<table class="tbl fx">${r.fx.map(row).join('')}</table>${r.byes.length ? `<p class="muted small">Isentas: ${r.byes.map((id) => esc(C(id).short)).join(', ')}</p>` : ''}</div>`).join('')}
    ${(S.cupHist || []).length ? `<div class="card"><h3>Palmarés</h3><table class="tbl">${S.cupHist.slice().reverse().map((h) => `<tr><td>${h.s}/${String(h.s + 1).slice(2)}</td><td><b>${esc(h.name)}</b></td></tr>`).join('')}</table></div>` : ''}`;
@@ -2282,6 +2290,125 @@ const _finishWeek1 = finishWeek;
 finishWeek = function () { if (!S.cup) buildCup(S); cupWeek(S.week); _finishWeek1(); };
 const _endSeason1 = endSeason;
 endSeason = function () { if (S.cup && !S.cup.done) { cupWeek(999); cupWeek(999); } _endSeason1(); buildCup(S); save(); };
+// =================== PLAY-OFF DO CAMPEONATO PLACARD ===================
+// 8 primeiros da fase regular: quartos à melhor de 3, meias e final à melhor de 5; o melhor classificado joga em casa os jogos ímpares
+
+function poBuild() {
+  const t = table('P').slice(0, 8).map((r) => r.id); if (t.length < 8) return;
+  const S8 = (i) => t[i];
+  S.po = { s: S.season, seeds: t, rounds: [{ label: 'Quartos de final', best: 3, series: [[0, 7], [3, 4], [1, 6], [2, 5]].map(([a, b]) => ({ a: S8(a), b: S8(b), g: [] })) }], done: false };
+  news('Começa o play-off do Campeonato Placard: ' + t.map((id, i) => (i + 1) + '.º ' + C(id).short).join(', ') + '.', 'big');
+}
+const poNeed = (r) => Math.ceil(r.best / 2);
+function poWins(s) { let wa = 0, wb = 0; for (const [h, , gh, ga, pw] of s.g) { const hw = gh > ga || (gh === ga && pw === 0); const winner = hw ? h : h === s.a ? s.b : s.a; if (winner === s.a) wa++; else wb++; } return [wa, wb]; }
+function poWinner(s, r) { const [wa, wb] = poWins(s); return wa >= poNeed(r) ? s.a : wb >= poNeed(r) ? s.b : null; }
+function poHome(s) { return s.g.length % 2 === 0 ? s.a : s.b; }
+function poSimGame(s) {
+  const h = poHome(s), a = h === s.a ? s.b : s.a; const f = { h, a, gh: null, ga: null, ko: 1 }; euSim(f, false);
+  s.g.push([h, a, f.gh, f.ga, f.pw ?? null]);
+}
+function poAdvance() {
+  const P = S.po; const r = P.rounds[P.rounds.length - 1];
+  if (r.series.some((s) => !poWinner(s, r))) return;
+  const ws = r.series.map((s) => poWinner(s, r));
+  if (ws.length === 1) { P.done = true; P.champ = ws[0]; news('🏆 ' + C(ws[0]).name + ' é campeão nacional (Campeonato Placard ' + S.season + '/' + String(S.season + 1).slice(2) + ')!', 'big'); return; }
+  const seed = (id) => P.seeds.indexOf(id);
+  const pair = (x, y) => (seed(x) < seed(y) ? { a: x, b: y, g: [] } : { a: y, b: x, g: [] });
+  P.rounds.push(ws.length === 4 ? { label: 'Meias-finais', best: 5, series: [pair(ws[0], ws[1]), pair(ws[2], ws[3])] } : { label: 'Final', best: 5, series: [pair(ws[0], ws[1])] });
+}
+function poPending() {
+  const P = S.po; if (!P || P.done) return null; const r = P.rounds[P.rounds.length - 1];
+  const s = r.series.find((x) => (x.a === S.clubId || x.b === S.clubId) && !poWinner(x, r)); return s ? { r, s } : null;
+}
+function poStep(all) {
+  const P = S.po; let g = 0;
+  while (P && !P.done && g++ < 60) {
+    const r = P.rounds[P.rounds.length - 1]; const mine = poPending();
+    for (const s of r.series) { if (mine && mine.s === s && !all) continue; while (!poWinner(s, r)) poSimGame(s); }
+    if (mine && !all) return; poAdvance();
+  }
+}
+function playPO(live) {
+  const E = poPending(); if (!E) return; const { r, s } = E; const h = poHome(s), a = h === s.a ? s.b : s.a; const side = h === S.clubId ? 0 : 1;
+  startCupMatch(C(h), C(a), teamFor(C(h), 'sen', side === 0), teamFor(C(a), 'sen', side === 1), side, live, (m) => {
+    let pw = null; if (m.score[0] === m.score[1]) { pw = Math.random() < 0.5 ? 0 : 1; news('Prolongamento e grandes penalidades: vence ' + C(pw === 0 ? h : a).name, 'info'); }
+    s.g.push([h, a, m.score[0], m.score[1], pw]);
+    for (const id in m.ps) { const p = P(id); if (p && p.club === S.clubId) p.cond = Math.min(100, Math.round(m.fit[id]) + 25); }
+    const [wa, wb] = poWins(s); news('Play-off (' + r.label + ', jogo ' + s.g.length + '): ' + C(h).short + ' ' + m.score[0] + '-' + m.score[1] + ' ' + C(a).short + ' · série ' + C(s.a).short + ' ' + wa + '-' + wb + ' ' + C(s.b).short, 'info');
+    if (poWinner(s, r)) { const w = poWinner(s, r); news(w === S.clubId ? 'Apurados no play-off: ' + r.label + ' ganhos!' : 'Eliminados do play-off nos ' + r.label.toLowerCase() + '.', w === S.clubId ? 'win' : 'loss'); poStep(false); poAdvance(); }
+    save();
+  }, 'Play-off Placard · ' + r.label + ' · jogo ' + (s.g.length + 1));
+}
+function poCard() {
+  const P = S.po; if (!P) return '';
+  const E = poPending();
+  if (E) { const { r, s } = E; const h = poHome(s), a = h === s.a ? s.b : s.a; const [wa, wb] = poWins(s);
+    return `<div class="card hero cuphero"><div class="muted small">Play-off do Campeonato Placard · ${esc(r.label)} (melhor de ${r.best}) · jogo ${s.g.length + 1}</div>
+     <div class="vs"><div class="vt">${badge(C(h), 60)}<b>${esc(C(h).name)}</b></div><div class="vsx">${s.a === h ? wa : wb}-${s.a === h ? wb : wa}</div><div class="vt">${badge(C(a), 60)}<b>${esc(C(a).name)}</b></div></div>
+     <div class="row center"><button class="btn pri big" id="bPoL">▶ Jogar ao vivo</button><button class="btn big" id="bPoS">⚡ Simular</button></div><p class="muted small center">Série: ${esc(C(s.a).short)} ${wa}-${wb} ${esc(C(s.b).short)}. Em caso de empate no jogo há prolongamento e grandes penalidades.</p></div>`; }
+  if (P.done) return `<div class="card hero cuphero"><h3>🏆 Campeão nacional: ${badge(C(P.champ), 30)} ${esc(C(P.champ).name)}</h3><p class="muted small">Play-off do Campeonato Placard ${P.s}/${String(P.s + 1).slice(2)}.</p></div>`;
+  return `<div class="card hero cuphero"><h3>Play-off do Campeonato Placard</h3><p class="small">${esc(P.rounds[P.rounds.length - 1].label)} em curso.</p><div class="row"><button class="btn pri" id="bPoAll">Simular o play-off</button><button class="btn" data-pgo="comp">Ver o quadro</button></div></div>`;
+}
+function bindPO() {
+  if ($('#bPoL')) $('#bPoL').onclick = () => playPO(true);
+  if ($('#bPoS')) $('#bPoS').onclick = () => playPO(false);
+  if ($('#bPoAll')) $('#bPoAll').onclick = () => { poStep(true); save(); renderHub(); };
+}
+function tabPlayoff() {
+  const P = S.po;
+  if (!P) { const t = table('P').slice(0, 8); $('#main').innerHTML = `<div class="card"><h3>Play-off do Campeonato Placard</h3><p class="small">Os 8 primeiros da fase regular disputam o título: quartos de final à melhor de 3, meias-finais e final à melhor de 5. O melhor classificado tem vantagem de jogar em casa os jogos 1, 3 e 5.</p><h4>Se a fase regular acabasse hoje</h4><table class="tbl">${[[0, 7], [3, 4], [1, 6], [2, 5]].map(([x, y]) => t[x] && t[y] ? `<tr><td>${x + 1}.º ${badge(C(t[x].id), 16)} ${esc(C(t[x].id).name)}</td><td class="c">vs</td><td>${y + 1}.º ${badge(C(t[y].id), 16)} ${esc(C(t[y].id).name)}</td></tr>` : '').join('')}</table></div>`; return; }
+  const ser = (s, r) => { const [wa, wb] = poWins(s); const w = poWinner(s, r); return `<div class="poser ${s.a === S.clubId || s.b === S.clubId ? 'me' : ''}"><div class="${w === s.a ? 'w' : ''}"><span>${P.seeds.indexOf(s.a) + 1}.º</span>${badge(C(s.a), 18)}<b>${esc(C(s.a).name)}</b><em>${wa}</em></div><div class="${w === s.b ? 'w' : ''}"><span>${P.seeds.indexOf(s.b) + 1}.º</span>${badge(C(s.b), 18)}<b>${esc(C(s.b).name)}</b><em>${wb}</em></div><small>${s.g.map(([h, a, gh, ga, pw]) => `${esc(C(h).short)} ${gh}-${ga} ${esc(C(a).short)}${pw != null ? ' (g.p.)' : ''}`).join(' · ') || 'Por disputar'}</small></div>`; };
+  $('#main').innerHTML = `<div class="card euhead"><h2>Play-off do Campeonato Placard ${P.s}/${String(P.s + 1).slice(2)}</h2><p class="muted small">Quartos de final à melhor de 3; meias-finais e final à melhor de 5.</p>${P.champ ? `<p class="champ">🏆 Campeão nacional: ${badge(C(P.champ), 28)} <b>${esc(C(P.champ).name)}</b></p>` : ''}</div>
+   <div class="pobr">${P.rounds.map((r) => `<div class="pocol"><h3>${esc(r.label)} <small class="muted">(melhor de ${r.best})</small></h3>${r.series.map((s) => ser(s, r)).join('')}</div>`).join('')}</div>`;
+}
+
+// ligação ao fluxo da época
+const _finishWeek2 = finishWeek;
+finishWeek = function () { _finishWeek2(); if (S.done && !S.po) { poBuild(); poStep(false); save(); } };
+const _endSeason2 = endSeason;
+endSeason = function () { if (!S.po && S.done) poBuild(); if (S.po && !S.po.done) { poStep(true); poAdvance(); } const champ = S.po && S.po.done ? S.po.champ : null; S.poLast = champ; _endSeason2(); S.po = null; save(); };
+
+// =================== SUPERTAÇA ANTÓNIO LIVRAMENTO ===================
+// abre a época: campeão nacional vs vencedor da Taça de Portugal (se for o mesmo clube, joga o finalista vencido); jogo único em campo neutro
+function supMake(a, b) { if (!a || !b || a === b || !S.clubs[a] || !S.clubs[b]) return null; return { s: S.season, h: a, a: b, gh: null, ga: null, ko: 1, neutral: true }; }
+function supInit() { if (S.sup !== undefined) return; S.sup = S.season === 2026 && S.week <= 1 ? supMake('slb', 'scp') : null; } // 2026/27: campeão Benfica vs Sporting (vencedor da Taça)
+function supPending() { const f = S.sup; return f && f.gh == null && S.phase !== 'pre' && !S.done && (f.h === S.clubId || f.a === S.clubId) ? f : null; }
+function supDone(f) {
+  const w = winOf(f); (S.supHist = S.supHist || []).push({ s: f.s, id: w, name: C(w).name, res: C(f.h).short + ' ' + f.gh + '-' + f.ga + ' ' + C(f.a).short + (f.pw != null ? ' (g.p.)' : '') });
+  news('Supertaça António Livramento: ' + C(f.h).short + ' ' + f.gh + '-' + f.ga + ' ' + C(f.a).short + (f.pw != null ? ' (g.p.)' : '') + ' — ' + C(w).name + ' conquista a Supertaça.', w === S.clubId ? 'win' : 'big');
+  if (w === S.clubId) { S.career.titles.push('Supertaça ' + f.s + '/' + String(f.s + 1).slice(2)); S.board.conf = Math.min(100, S.board.conf + 8); S.fin.money += 3000; }
+}
+function playSup(live) {
+  const f = supPending(); if (!f) return; const side = f.h === S.clubId ? 0 : 1;
+  startCupMatch(C(f.h), C(f.a), teamFor(C(f.h), 'sen', side === 0), teamFor(C(f.a), 'sen', side === 1), side, live, (m) => {
+    f.gh = m.score[0]; f.ga = m.score[1];
+    if (f.gh === f.ga) { const sh = strength(C(f.h)), sa = strength(C(f.a)); f.pw = Math.random() < (side === 0 ? sh : sa) / (sh + sa) ? side : 1 - side; }
+    for (const id in m.ps) { const p = P(id); if (p && p.club === S.clubId) { p.cond = Math.round(m.fit[id]); p.lm = (p.lm || 0) + m.ps[id].sec / 60; } }
+    supDone(f); save();
+  }, 'Supertaça António Livramento');
+}
+function supCard() {
+  const f = supPending(); if (!f) return ''; const H = C(f.h), A = C(f.a);
+  return `<div class="card hero cuphero"><div class="muted small">🏆 Supertaça António Livramento · ${f.s}/${String(f.s + 1).slice(2)}</div>
+   <div class="vs"><div class="vt">${badge(H, 60)}<b>${esc(H.name)}</b></div><div class="vsx">vs</div><div class="vt">${badge(A, 60)}<b>${esc(A.name)}</b></div></div>
+   <div class="row center"><button class="btn pri big" id="bSpL">▶ Jogar ao vivo</button><button class="btn big" id="bSpS">⚡ Simular</button></div><p class="muted small center">Campeão nacional contra vencedor da Taça de Portugal. Jogo único em campo neutro; em caso de empate, grandes penalidades.</p></div>`;
+}
+function bindSup() { if ($('#bSpL')) $('#bSpL').onclick = () => playSup(true); if ($('#bSpS')) $('#bSpS').onclick = () => playSup(false); }
+function tabSup() {
+  supInit(); const f = S.sup;
+  $('#main').innerHTML = `<div class="card euhead"><h2>🏆 Supertaça António Livramento</h2><p class="muted small">Abre a época: o campeão nacional (vencedor do play-off do Placard) defronta o vencedor da Taça de Portugal, num jogo único em campo neutro. Se o mesmo clube ganhar as duas provas, joga o finalista vencido da Taça.</p>
+   ${f ? `<table class="tbl fx"><tr><td class="r nm">${esc(C(f.h).name)} ${badge(C(f.h), 18)}</td><td class="c"><b>${f.gh == null ? '–' : f.gh + ' - ' + f.ga}</b>${f.pw != null ? '<small> g.p.</small>' : ''}</td><td class="nm">${badge(C(f.a), 18)} ${esc(C(f.a).name)}</td></tr></table>` : '<p class="small">Não há Supertaça esta época.</p>'}</div>
+   ${(S.supHist || []).length ? `<div class="card"><h3>Palmarés</h3><table class="tbl">${S.supHist.slice().reverse().map((h) => `<tr><td>${h.s}/${String(h.s + 1).slice(2)}</td><td><b>${esc(h.name)}</b></td><td class="muted small">${esc(h.res)}</td></tr>`).join('')}</table></div>` : ''}`;
+}
+const _finishWeek3 = finishWeek;
+finishWeek = function () { supInit(); const f = S.sup; if (f && f.gh == null && S.phase !== 'pre' && f.h !== S.clubId && f.a !== S.clubId) { euSim(f, true); supDone(f); } _finishWeek3(); };
+const _endSeason3 = endSeason;
+endSeason = function () {
+  if (S.sup && S.sup.gh == null) { euSim(S.sup, true); supDone(S.sup); }
+  const old = S.season; _endSeason3();
+  const cw = (S.cupHist || []).find((h) => h.s === old); const ch = S.poLast;
+  S.sup = cw && ch ? supMake(ch, cw.id !== ch ? cw.id : cw.ru) : null; if (S.sup) S.sup.s = S.season; save();
+};
 // =================== INTERFACE (estilo Football Manager) ===================
 // barra lateral fixa, barra superior com «Continuar», páginas com separadores e painel de widgets
 
@@ -2317,9 +2444,10 @@ function legacyTab() {
 }
 function contState() {
   if (S.phase === 'pre') return { t: 'Pré-época', s: 'Amigáveis e mercado', k: 'pre' };
+  if (supPending()) return { t: 'Supertaça', s: 'António Livramento', k: 'sup' };
   if (typeof cupPending === 'function' && cupPending()) return { t: 'Jogo da Taça', s: 'Taça de Portugal', k: 'cup' };
   if (typeof euPending === 'function' && euPending()) return { t: 'Jogo europeu', s: euPending().comp.name, k: 'eu' };
-  if (S.done) { if (typeof ntPending === 'function' && ntPending()) return { t: 'Jogo da seleção', s: S.nt.tour.name, k: 'nt' }; return { t: 'Fim de época', s: 'Terminar e avançar', k: 'end' }; }
+  if (S.done) { if (poPending()) return { t: 'Play-off', s: poPending().r.label, k: 'po' }; if (S.po && !S.po.done) return { t: 'Play-off', s: 'Simular as outras séries', k: 'poall' }; if (typeof ntPending === 'function' && ntPending()) return { t: 'Jogo da seleção', s: S.nt.tour.name, k: 'nt' }; return { t: 'Fim de época', s: 'Terminar e avançar', k: 'end' }; }
   const f = userFixture(); if (f) { const o = C(f[0] === S.clubId ? f[1] : f[0]); return { t: 'Dia de jogo', s: (f[0] === S.clubId ? 'vs ' : '@ ') + o.short, k: 'match' }; }
   return { t: 'Continuar', s: 'Avançar semana', k: 'week' };
 }
@@ -2327,6 +2455,9 @@ function doContinue() {
   const st = contState();
   if (st.k === 'pre' || st.k === 'end') { UI.tab = 'inicio'; renderHub(); if (st.k === 'end') setTimeout(() => { const b = $('#bEnd'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); return; }
   if (st.k === 'cup') return matchDay('cup');
+  if (st.k === 'sup') return matchDay('sup');
+  if (st.k === 'po') return matchDay('po');
+  if (st.k === 'poall') { poStep(true); save(); return renderHub(); }
   if (st.k === 'eu') return matchDay('eu');
   if (st.k === 'nt') return matchDay('nt');
   if (st.k === 'match') return matchDay('lg');
@@ -2336,6 +2467,8 @@ function matchDay(kind) {
   let H, A, lbl;
   if (kind === 'lg') { const f = userFixture(); H = C(f[0]); A = C(f[1]); lbl = 'Jornada ' + (S.week + 1) + ' · ' + LEAGUES_DEF[myLg()].name; }
   else if (kind === 'cup') { const E = cupPending(); H = C(E.f.h); A = C(E.f.a); lbl = 'Taça de Portugal · ' + E.r.label; }
+  else if (kind === 'sup') { const f = S.sup; H = C(f.h); A = C(f.a); lbl = 'Supertaça António Livramento'; }
+  else if (kind === 'po') { const E = poPending(); H = C(poHome(E.s)); A = C(poHome(E.s) === E.s.a ? E.s.b : E.s.a); lbl = 'Play-off Placard · ' + E.r.label + ' · jogo ' + (E.s.g.length + 1); }
   else if (kind === 'eu') { const E = euPending(); H = C(E.f.h); A = C(E.f.a); lbl = E.comp.name + ' · ' + E.r.label; }
   else { const E = ntPending(); H = C(E.f.h); A = C(E.f.a); lbl = E.T.name + ' · ' + E.r.label; }
   const st = (c) => (c.nt ? ntStrength(c.code) : strength(c));
@@ -2343,8 +2476,8 @@ function matchDay(kind) {
    <div class="mdv"><div>${badge(H, 84)}<b>${esc(H.name)}</b><span>Força ${st(H)}</span></div><div class="mdx">VS</div><div>${badge(A, 84)}<b>${esc(A.name)}</b><span>Força ${st(A)}</span></div></div>
    <div class="row center"><button class="btn pri big" id="mdL">${ico('play', 16)} Jogar ao vivo</button><button class="btn big" id="mdS">⚡ Simular</button></div>
    <div class="row center"><button class="btn ghost small" id="mdT">Rever a tática antes</button></div></div>`);
-  $('#mdL').onclick = () => { closeModal(); kind === 'lg' ? startMatch(true) : kind === 'cup' ? playCup(true) : kind === 'eu' ? playEuro(true) : playNT(true); };
-  $('#mdS').onclick = () => { closeModal(); kind === 'lg' ? startMatch(false) : kind === 'cup' ? playCup(false) : kind === 'eu' ? playEuro(false) : playNT(false); };
+  $('#mdL').onclick = () => { closeModal(); kind === 'lg' ? startMatch(true) : kind === 'cup' ? playCup(true) : kind === 'sup' ? playSup(true) : kind === 'po' ? playPO(true) : kind === 'eu' ? playEuro(true) : playNT(true); };
+  $('#mdS').onclick = () => { closeModal(); kind === 'lg' ? startMatch(false) : kind === 'cup' ? playCup(false) : kind === 'sup' ? playSup(false) : kind === 'po' ? playPO(false) : kind === 'eu' ? playEuro(false) : playNT(false); };
   $('#mdT').onclick = () => { closeModal(); UI.tab = kind === 'nt' ? 'intl' : 'tatica'; if (kind === 'nt') UI.subI = 'selecoes'; renderHub(); };
 }
 renderHub = function () {
@@ -2680,6 +2813,7 @@ function growPlayer(p, n) {
 function endSeason() {
   seasonEndClub();
   const champ = {}; for (const k of Object.keys(S.leagues)) champ[k] = table(k)[0] && table(k)[0].id;
+  if (S.poLast) champ.P = S.poLast;
   const myPos = table(myLg()).findIndex((r) => r.id === S.clubId) + 1;
   S.hist.push({ season: S.season, champ, lg: myLg(), pos: myPos });
   // subida/descida: 2 últimos do Placard ↔ 2 primeiros (equipas não B) da 2.ª Sul
@@ -2751,7 +2885,7 @@ function badge(c, sz = 22) {
 }
 function render() { setAccent(); if (!S) return renderStart(); if (!S.realV) { const n = migrateReal(S); save(); if (n) setTimeout(() => toast('Plantéis reais carregados em ' + n + ' clubes'), 300); } if (!S.ratV) { migratePos(S); const n = migrateRatings(S); save(); if (n) setTimeout(() => toast('Avaliações reais aplicadas: ' + n + ' atletas'), 2000); }
     if (!S.posV) { const n = migratePos(S); save(); if (n) setTimeout(() => toast('Posições corrigidas: ' + n + ' atletas'), 1400); }
-    if (!S.ageV) { const n = migrateAges(S); save(); if (n) setTimeout(() => toast('Idades reais atualizadas: ' + n + ' atletas'), 600); } if (!S.intlV) migrateIntl(S); if (!S.cup) buildCup(S); coachInit(); ensureClub(); if (!S.phase) S.phase = 'season'; if (S.fired) return firedScreen(); renderHub(); }
+    if (!S.ageV) { const n = migrateAges(S); save(); if (n) setTimeout(() => toast('Idades reais atualizadas: ' + n + ' atletas'), 600); } if (!S.intlV) migrateIntl(S); if (!S.cup) buildCup(S); if (!S.cupV) { S.cupV = 2; const K = S.cup; if (K && !K.done) { const isB = (id) => / B$/.test(C(id).name); if (K.rounds.every((r) => r.fx.every((f) => f.gh == null))) buildCup(S); else { K.pending.r2 = K.pending.r2.filter((id) => !isB(id)); K.pending.r3 = K.pending.r3.filter((id) => !isB(id)); } } } coachInit(); ensureClub(); if (!S.phase) S.phase = 'season'; if (S.fired) return firedScreen(); renderHub(); }
 
 // ---------- ecrã inicial ----------
 let startSel = { lg: 'T', club: 'sab' };
@@ -2819,13 +2953,13 @@ function tabInicio() {
       <p class="muted small center">${ok ? 'Convocatória definida na Tática.' : 'Sem convocatória definida — o adjunto escolhe a melhor equipa.'} Força: ${esc(H.short)} ${strength(H)} · ${esc(A.short)} ${strength(A)}${eligible(me()).some((p) => p.inj) ? ' · <span class="inj">🩹 ' + eligible(me()).filter((p) => p.inj).length + ' lesionado(s)</span>' : ''}</p></div>` + scoutCard(f);
   }
   const i = t.findIndex((r) => r.id === S.clubId); const sl = t.slice(Math.max(0, Math.min(i - 3, t.length - 7)), Math.max(0, Math.min(i - 3, t.length - 7)) + 7);
-  if (S.phase !== 'pre' && !S.done) next = cupCard() + euCard() + next; if (S.done) next = ntCard() + next;
+  if (S.phase !== 'pre' && !S.done) next = supCard() + cupCard() + euCard() + next; if (S.done) next = poCard() + ntCard() + next;
   $('#main').innerHTML = `<div class="grid2"><div>${next}
     <div class="card"><h3>Notícias</h3><ul class="news">${S.news.slice(0, 12).map((n) => `<li class="${n.kind}"><span class="muted small">${n.s}/${String(n.s + 1).slice(2)} · J${n.w + 1}</span> ${esc(n.txt)}</li>`).join('')}</ul></div></div>
     <div><div class="card"><h3>Classificação</h3>${miniTable(lg, sl.map((r) => r.id))}<button class="btn ghost small" data-go="class">Ver tudo</button></div>
     ${!me().noYouth ? `<div class="card"><h3>Formação</h3>${['19', '17'].map((n) => { const k = 'Y' + n; return `<div class="yrow"><b>Sub-${n}</b> <span>${posOf(k, S.clubId)}.º lugar</span> <span>${formDots(table(k).find((r) => r.id === S.clubId).form)}</span></div>`; }).join('')}<button class="btn ghost small" data-go="formacao">Gerir formação</button></div>` : ''}</div></div>`;
   document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { const g = b.dataset.go; if (g === 'class') { UI.tab = 'competicao'; UI.subT = 'class'; } else if (g === 'formacao') { UI.tab = 'equipa'; UI.subE = 'formacao'; } else UI.tab = g; renderHub(); }));
-  bindScout(); bindTourBtns(); bindCup();
+  bindScout(); bindTourBtns(); bindCup(); bindPO(); bindSup();
   if ($('#bLive')) $('#bLive').onclick = () => startMatch(true);
   if ($('#bSim')) $('#bSim').onclick = () => startMatch(false);
   document.querySelectorAll('[data-fl]').forEach((b) => (b.onclick = () => startFriendly(b.dataset.fl, true)));
