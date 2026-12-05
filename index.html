@@ -736,6 +736,13 @@ class Match {
       const dvx = (d ? (dx / d) * want : 0) - e.vx, dvy = (d ? (dy / d) * want : 0) - e.vy;
       const acc = (e.gk ? 9 : 5.5 + this.eff(e, 'pat') / 25) * dt; const dv = Math.hypot(dvx, dvy);
       const k = dv > acc ? acc / dv : 1; e.vx += dvx * k; e.vy += dvy * k;
+      // patinagem: a alta velocidade não se vira em seco — a trajetória curva (raio cresce com a velocidade)
+      const ov = Math.hypot(e.vx - dvx * k, e.vy - dvy * k), nv = Math.hypot(e.vx, e.vy);
+      if (!e.gk && ov > 2 && nv > 0.3) {
+        const a0 = Math.atan2(e.vy - dvy * k, e.vx - dvx * k); let da = Math.atan2(e.vy, e.vx) - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+        const mt = (2.6 + 10 / ov) * (0.85 + this.eff(e, 'pat') / 300) * dt;
+        if (Math.abs(da) > mt) { const a = a0 + Math.sign(da) * mt; const sp = Math.min(nv, ov) * (Math.abs(da) > 1.6 ? 1 - 2.2 * dt : 1); e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp; }
+      }
       e.x = clamp(e.x + e.vx * dt, 0.4, RK.W - 0.4); e.y = clamp(e.y + e.vy * dt, 0.4, RK.H - 0.4);
       if (e.x <= 0.4 || e.x >= RK.W - 0.4) e.vx = 0; if (e.y <= 0.4 || e.y >= RK.H - 0.4) e.vy = 0;
     }
@@ -3705,7 +3712,7 @@ const _renderMatch3 = renderMatch;
 renderMatch = function () {
   _renderMatch3();
   const c = document.querySelector('.match .ctrl'); if (!c) return;
-  c.insertAdjacentHTML('beforeend', `<span class="camsel">${[['tv', '📺 TV'], ['alto', '🏟 Alto'], ['perto', '🎥 Perto'], ['2d', '🗺 2D']].map(([k, n]) => `<button class="btn ${camMode() === k ? 'on' : ''}" data-cam="${k}">${n}</button>`).join('')}</span>`);
+  c.insertAdjacentHTML('beforeend', `<span class="camsel">${[['auto', '🎬 Realizador'], ['tv', '📺 TV'], ['alto', '🏟 Alto'], ['perto', '🎥 Perto'], ['lateral', '📷 Linha lateral'], ['aerea', '🛰 Aérea'], ['2d', '🗺 2D']].map(([k, n]) => `<button class="btn ${camMode() === k ? 'on' : ''}" data-cam="${k}">${n}</button>`).join('')}</span>`);
   document.querySelectorAll('[data-cam]').forEach((b) => (b.onclick = () => { S.cam3 = b.dataset.cam; MS.cx = null; FLOOR = null; document.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('on', x === b)); sizeCanvas(); }));
   sizeCanvas();
 };
@@ -3968,15 +3975,17 @@ function g3Render(m) {
   if (G3.celeb) { G3.celeb.t -= dt; if (G3.celeb.t <= 0) G3.celeb = null; }
   if (G3.jump > 0 || G3.jumpWas) { G3.jump = Math.max(0, (G3.jump || 0) - dt); const M4 = new THREE.Matrix4(); const C = G3.crowd; C.P.forEach(([x, y, z, a], i) => { const j = G3.jump > 0 ? Math.abs(Math.sin(G3.jump * 9 + a * 6)) * 0.35 : 0; M4.makeTranslation(x, y + 0.25 + j, z); C.bodies.setMatrixAt(i, M4); M4.makeTranslation(x, y + 0.62 + j, z); C.heads.setMatrixAt(i, M4); }); C.bodies.instanceMatrix.needsUpdate = true; C.heads.instanceMatrix.needsUpdate = true; G3.jumpWas = G3.jump > 0; }
   // câmara
-  let mode = camMode(); let pos, look; const fx = b.x;
+  let mode = g3Dir(m); let pos, look; const fx = b.x;
   if (G3.celeb && G3.celeb.sc && mode !== '2d') { const sr = [...G3.rigs.entries()].find(([k]) => k.startsWith((G3.celeb.sc.id || G3.celeb.sc.num) + '_')); if (sr) { const P0 = sr[1].root.position; pos = new THREE.Vector3(P0.x - 1.5, 2.6, P0.z + 5.2); look = new THREE.Vector3(P0.x, 1.1, P0.z); mode = 'celeb'; } }
   if (mode === 'celeb') { /* câmara do festejo já definida */ }
   else if (mode === 'alto') { const cx = clamp(20 + (fx - 20) * 0.3, 17, 23); pos = g3P(cx, -13, 18); look = g3P(cx, 10.4, 0); }
   else if (mode === 'perto') { const cx = clamp(fx, 6, 34); pos = g3P(cx - 1.5, -6.5, 4.6); look = g3P(cx, clamp(b.y, 5, 15), 0.4); }
   else if (mode === 'baliza') { const left = fx < 20; pos = g3P(left ? -5.5 : 45.5, 10 + (b.y - 10) * 0.25, 4.2); look = g3P(left ? Math.max(fx, 6) : Math.min(fx, 34), 10 + (b.y - 10) * 0.6, 0.4); }
+  else if (mode === 'lateral') { const cx = clamp(fx, 4, 36); pos = g3P(cx - 0.5, -3.2, 2.1); look = g3P(cx + (fx - cx) * 0.5, clamp(b.y, 4, 16), 0.5); }
+  else if (mode === 'aerea') { pos = g3P(20, 9.98, 14.5); look = g3P(20, 10, 0); }
   else { const cx = clamp(fx, 12, 28); pos = g3P(cx - 2, -15, 12.5); look = g3P(cx, 9.4, 0); }
-  if (!G3.cpos || G3.cmode !== mode) { G3.cpos = pos.clone(); G3.clook = look.clone(); G3.cmode = mode; } else { const fk = mode === 'perto' || mode === 'baliza' || mode === 'celeb' ? 4 : 2.2; G3.cpos.lerp(pos, Math.min(1, dt * fk)); G3.clook.lerp(look, Math.min(1, dt * fk * 1.4)); }
-  G3.cam.position.copy(G3.cpos); G3.cam.lookAt(G3.clook); G3.cam.fov = mode === 'celeb' ? 30 : mode === 'alto' ? 34 : mode === 'perto' ? 38 : mode === 'baliza' ? 46 : 33; G3.cam.updateProjectionMatrix();
+  if (!G3.cpos || G3.cmode !== mode) { G3.cpos = pos.clone(); G3.clook = look.clone(); G3.cmode = mode; } else { const fk = mode === 'perto' || mode === 'baliza' || mode === 'celeb' || mode === 'lateral' ? 4 : 2.2; G3.cpos.lerp(pos, Math.min(1, dt * fk)); G3.clook.lerp(look, Math.min(1, dt * fk * 1.4)); }
+  G3.cam.position.copy(G3.cpos); G3.cam.lookAt(G3.clook); G3.cam.fov = mode === 'aerea' ? 72 : mode === 'lateral' ? 52 : mode === 'celeb' ? 30 : mode === 'alto' ? 34 : mode === 'perto' ? 38 : mode === 'baliza' ? 46 : 33; G3.cam.updateProjectionMatrix();
   const q = S.gq || 'alta'; const r3 = G3.r;
   if (G3.sun && G3.sun.castShadow !== (q !== 'baixa')) { G3.sun.castShadow = q !== 'baixa'; }
   if (q === 'alta') {
@@ -4052,6 +4061,42 @@ renderMatch = function () {
   if (cs && !cs.querySelector('#bPiso')) { cs.insertAdjacentHTML('beforeend', `<button class="btn" id="bPiso" title="Tipo de piso do ringue">🎨 Piso: ${PISO_N[S.piso || 'madeira']}</button><button class="btn" id="bGq" title="Qualidade gráfica (baixa em aparelhos mais lentos)">⚙️ Gráficos: ${{ alta: 'alta', media: 'média', baixa: 'baixa' }[S.gq || 'alta']}</button><button class="btn ${S.anal ? 'on' : ''}" id="bAnal" title="Linhas de passe, marcações, apoios e largura">📐 Análise</button>`); $('#bPiso').onclick = () => { const o = ['madeira', 'cinza', 'claro']; S.piso = o[(o.indexOf(S.piso || 'madeira') + 1) % 3]; $('#bPiso').textContent = '🎨 Piso: ' + PISO_N[S.piso]; if (G3) G3.key = null; }; $('#bGq').onclick = () => { const o = ['alta', 'media', 'baixa']; S.gq = o[(o.indexOf(S.gq || 'alta') + 1) % 3]; $('#bGq').textContent = '⚙️ Gráficos: ' + { alta: 'alta', media: 'média', baixa: 'baixa' }[S.gq]; }; $('#bAnal').onclick = (e) => { S.anal = !S.anal; e.currentTarget.classList.toggle('on', !!S.anal); }; }
   if (G3) G3.lastW = null; window.addEventListener('resize', () => { if (G3) G3.lastW = null; });
 };
+// =================== 3D À MANEIRA DO FM27 ===================
+// realizador automático, repetições de outro ângulo, roda das equipas antes do apito e fotógrafos nos topos.
+function g3Dir(m) {
+  const md = camMode(); if (md === '2d') return md;
+  if (MS && MS.rp) { if (!MS.rp.cam) MS.rp.cam = ['baliza', 'lateral', 'perto'][(MS.rpK = ((MS.rpK || 0) + 1)) % 3]; return MS.rp.cam; }
+  if (MS && MS.huddle) return 'alto';
+  if (md !== 'auto') return md;
+  const b = m.ball, now = performance.now(); const near = b.x < 9.5 || b.x > 30.5; const setp = m.banner && !/GOLO|INTERVALO|FIM/.test(m.banner);
+  const want = setp ? 'baliza' : near ? 'perto' : 'tv';
+  G3.dir = G3.dir || { m: 'tv', t: 0 }; if (want !== G3.dir.m && now - G3.dir.t > 2600) G3.dir = { m: want, t: now };
+  return G3.dir.m;
+}
+function g3Photogs() {
+  if (!G3 || !G3.scene || G3.phScene === G3.scene) return; G3.phScene = G3.scene;
+  const body = new THREE.BoxGeometry(0.2, 0.14, 0.14), lens = new THREE.CylinderGeometry(0.045, 0.05, 0.22, 10), mb = new THREE.MeshStandardMaterial({ color: '#15171b', roughness: 0.4, metalness: 0.4 });
+  const spots = [[-0.6, 2.6], [-0.6, 4.4], [-0.6, 15.8], [40.6, 3.4], [40.6, 16.2], [40.6, 17.6]];
+  spots.forEach(([x, y], i) => {
+    const R = g3Rig('ref', i % 2 ? '#2b2f38' : '#3b4a5c', '#1d2128', ['#d9a07a', '#b07850', '#7a4f32'][i % 3], ['#2a2a2a', '#5a4030', '#111'][i % 3], i === 4, '');
+    g3Pose(R, 0.016, { spd: 0 }); if (R.stick) R.stick.visible = false;
+    const p = g3P(x, y, 0); R.root.position.copy(p); R.root.rotation.y = Math.atan2(p.z - g3P(20, 10, 0).z, g3P(20, 10, 0).x - p.x);
+    const cam = new THREE.Group(); const bx = new THREE.Mesh(body, mb); const ln = new THREE.Mesh(lens, mb); ln.rotation.z = Math.PI / 2; ln.position.x = 0.17; cam.add(bx, ln); cam.position.set(0.28, 1.42, 0); R.root.add(cam);
+    G3.scene.add(R.root);
+  });
+}
+const _drawFM = draw;
+draw = function (m) {
+  if (typeof G3 !== 'undefined' && G3 && G3.scene) g3Photogs();
+  if (!MS || !MS.huddle || m !== MS.m) return _drawFM(m);
+  if (!MS.paused) { MS.hudT = MS.hudT || performance.now(); if (performance.now() - MS.hudT > 1100) { MS.huddle = false; return _drawFM(m); } }
+  // roda de cada equipa no seu meio-campo antes do apito inicial
+  const sv = []; const b = m.ball; const bs = [b.x, b.y];
+  m.T.forEach((T, s) => { const cx = (s === 0 ? 11 : 29); const L = T.rink; L.forEach((e, i) => { sv.push([e, e.x, e.y]); const a = (i / L.length) * Math.PI * 2; e.x = cx + Math.cos(a) * 1.05; e.y = 10 + Math.sin(a) * 1.05; }); });
+  try { _drawFM(m); } finally { for (const [e, x, y] of sv) { e.x = x; e.y = y; } b.x = bs[0]; b.y = bs[1]; }
+};
+const _renderMatchFM = renderMatch;
+renderMatch = function () { if (MS && MS.m && MS.m.clock === 0 && MS.m.half === 1 && !MS.m.ev.some((e) => /Golo|golo/.test(e.txt))) { MS.huddle = true; MS.hudT = 0; } _renderMatchFM(); };
 // =================== DIA DE JOGO (inspirado no FM27) ===================
 // balneário com ficha de jogo, conselho do adjunto na palestra e reações individuais,
 // modos de destaques (jogo completo / resumo / lances decisivos), relato em faixa,
