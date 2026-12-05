@@ -3514,22 +3514,42 @@ function g3Rig(kind, c1, c2, skin, hc, bald, num) {
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.12, 8), white); grip.position.set(0.03, 0.06, 0); grip.rotation.z = 0.5; stick.add(grip);
   }
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  return { root, hips, torso, arms, legs, stick, head, gk, ref, ph: 0, hdg: 0, sw: 0, pos: null, vx: 0, vz: 0 };
+  return { root, hips, torso, arms, legs, stick, head, gk, ref, ph: 0, t: Math.random() * 9, hdg: 0, sw: 0, pos: null, vx: 0, vz: 0, blade: new THREE.Vector3(gk ? 0.42 : 0.5, -(gk ? 0.6 : 0.8) - 0.01, 0) };
 }
-function g3Pose(R, dt, spd, swing) {
-  const amp = Math.min(0.62, spd * 0.13); R.ph += dt * (1.2 + spd * 1.1);
-  const s = Math.sin(R.ph); const gk = R.gk;
-  R.torso.rotation.z = -(gk ? 0.18 : 0.26 + Math.min(0.18, spd * 0.03));
-  R.hips.position.y = (gk ? 0.62 : 0.78) - Math.abs(s) * 0.02 * Math.min(1, spd / 3);
-  R.hips.rotation.y = s * 0.12 * Math.min(1, spd / 3);
-  R.legs.forEach((L, i) => { const sg = i ? 1 : -1; const a = sg * s * amp; L.hp.rotation.z = a + (gk ? 0.45 : 0.32); L.kn.rotation.z = -(gk ? 0.75 : 0.55) - Math.max(0, -a) * 0.6; L.ft.rotation.z = gk ? 0.3 : 0.23 - a * 0.25; L.hp.rotation.x = sg * (gk ? 0.18 : 0.05); });
-  // braços: o da frente segura o stick, o outro acompanha a passada
+// Movimentos do hóquei em patins: passada com impulso lateral, deslize, patinagem lateral/de costas dos defesas,
+// condução «enrolada» (a bola anda de um lado para o outro na curva do stick), passe empurrado, «stickada» com
+// o stick abaixo do ombro (regra), e bloqueio de pernas afastadas com o stick junto ao corpo.
+function g3Pose(R, dt, o) {
+  const { spd, sw, own, block, back } = o; const gk = R.gk; R.t += dt;
+  const mv = Math.min(1, spd / 3.5); const amp = Math.min(0.5, spd * 0.11); R.ph += dt * (1.4 + spd * 1.25);
+  const s = Math.sin(R.ph), c = Math.cos(R.ph);
+  if (block) {
+    R.torso.rotation.z = -0.1; R.hips.position.y = 0.68; R.hips.rotation.y = 0;
+    R.legs.forEach((L, i) => { const sg = i ? 1 : -1; L.hp.rotation.z = 0.45; L.hp.rotation.x = sg * 0.34; L.kn.rotation.z = -0.85; L.ft.rotation.z = 0.4; });
+    const [A0, A1] = R.arms; A0.sh.rotation.set(0.25, 0, 0.35); A0.el.rotation.z = 1.1; A1.sh.rotation.set(-0.25, 0, 0.35); A1.el.rotation.z = 1.1;
+    if (R.stick) R.stick.rotation.set(0, 0, -0.35); return;
+  }
+  // tronco: mais inclinado em velocidade, mais direito a patinar de costas
+  R.torso.rotation.z = -(gk ? 0.16 : back ? 0.12 : 0.24 + mv * 0.16);
+  R.hips.position.y = (gk ? 0.62 : back ? 0.72 : 0.77) - Math.abs(s) * 0.025 * mv;
+  R.hips.rotation.y = s * 0.14 * mv;
+  R.legs.forEach((L, i) => {
+    const sg = i ? 1 : -1; const push = Math.max(0, sg * s); // perna em impulso vai para fora e para trás
+    if (gk) { L.hp.rotation.z = 0.5; L.hp.rotation.x = sg * 0.2; L.kn.rotation.z = -0.8; L.ft.rotation.z = 0.3; return; }
+    if (back) { L.hp.rotation.z = 0.42; L.hp.rotation.x = sg * (0.08 + push * 0.3 * mv); L.kn.rotation.z = -0.75 + push * 0.2; L.ft.rotation.z = 0.33; return; }
+    L.hp.rotation.z = 0.3 + sg * s * amp * 0.35 - push * 0.25 * mv; L.hp.rotation.x = sg * (0.05 + push * 0.32 * mv); L.kn.rotation.z = -0.6 + push * 0.35 * mv - (1 - push) * 0.15 * mv; L.ft.rotation.z = 0.25 - push * 0.2;
+  });
   const [A0, A1] = R.arms;
-  if (R.ref) { A0.sh.rotation.z = s * amp * 0.8; A1.sh.rotation.z = -s * amp * 0.8; A0.el.rotation.z = 0.3; A1.el.rotation.z = 0.3; return; }
-  let sk = 0; if (swing > 0) { const t = 1 - swing; sk = t < 0.45 ? (t / 0.45) * 1.3 : 1.3 - ((t - 0.45) / 0.55) * 2.0; }
-  if (R.stick) R.stick.rotation.z = sk * 0.9 + (gk ? 0.1 : 0);
-  A0.sh.rotation.z = 0.9 + sk * 0.7; A0.sh.rotation.x = 0.35; A0.el.rotation.z = 0.55;
-  A1.sh.rotation.z = gk ? 1.0 : 0.5 - s * amp * 0.6 + sk * 0.5; A1.sh.rotation.x = -0.25; A1.el.rotation.z = 0.7;
+  if (R.ref) { A0.sh.rotation.set(0, 0, s * amp * 0.8); A1.sh.rotation.set(0, 0, -s * amp * 0.8); A0.el.rotation.z = 0.3; A1.el.rotation.z = 0.3; return; }
+  // remate e passe
+  let sk = 0, tw = 0; if (sw && sw.t > 0) { const t = 1 - sw.t; const big = sw.k === 'shot';
+    const up = big ? 1.15 : 0.45, fol = big ? 0.75 : 0.35, br = big ? 0.42 : 0.3; sk = t < br ? (t / br) * up : up - ((t - br) / (1 - br)) * (up + fol); tw = big ? -sk * 0.22 : 0; }
+  // condução: a bola é «enrolada» de um lado para o outro do stick
+  const roll = own && !gk ? Math.sin(R.t * 7.5) * 0.28 : 0;
+  if (R.stick) { R.stick.rotation.z = sk * 0.95 + (gk ? 0.1 : own ? -0.05 : 0); R.stick.rotation.x = roll; R.stick.rotation.y = own ? 0.12 : 0; }
+  R.hips.rotation.y += tw;
+  A0.sh.rotation.set(0.35 + roll * 0.6, 0, 0.9 + sk * 0.75); A0.el.rotation.z = 0.55 - sk * 0.15;
+  A1.sh.rotation.set(-0.25 + roll * 0.4, 0, gk ? 1.0 : own ? 0.85 + sk * 0.5 : 0.45 - s * amp * 0.7 + sk * 0.5); A1.el.rotation.z = own ? 0.5 : 0.7;
 }
 
 function g3Ensure(m) {
@@ -3550,28 +3570,32 @@ function g3Render(m) {
   if (!g3Ensure(m)) return false; const cv = $('#cv'); if (!G3.r.domElement.style.width || G3.lastW !== cv.style.width) { g3Size(); G3.lastW = cv.style.width; }
   const now = performance.now(); const dt = Math.min(0.05, (now - (G3.t || now)) / 1000) || 0.016; G3.t = now;
   const T = m.T, b = m.ball, cols = G3.cols; const seen = new Set();
-  MS.sw = MS.sw || {}; if (m.shots && m.shots.length !== MS.shN3) { MS.shN3 = m.shots.length; if (MS.lastOwner3) MS.sw[MS.lastOwner3] = 1; }
-  if (b.owner) MS.lastOwner3 = (b.owner.p.id || b.owner.p.num) + '_' + b.owner.side;
-  const place = (key, kind, c1, c2, p, x, y, faceX, faceY) => {
+  MS.sw = MS.sw || {}; const shotNow = m.shots && m.shots.length !== MS.shN3; if (shotNow) { MS.shN3 = m.shots.length; if (MS.lastOwner3) MS.sw[MS.lastOwner3] = { t: 1, k: 'shot' }; }
+  else if (!b.owner && b.fl && MS.lastOwner3 && MS.flOn !== b.fl) { MS.sw[MS.lastOwner3] = { t: 1, k: 'pass' }; }
+  MS.flOn = b.fl || null; if (b.owner) MS.lastOwner3 = (b.owner.p.id || b.owner.p.num) + '_' + b.owner.side;
+  const place = (key, kind, c1, c2, p, x, y, faceX, faceY, st) => { st = st || {};
     seen.add(key); let R = G3.rigs.get(key);
     if (!R) { const hr = p ? hairOf(p) : ['#d9a07a', '#2a2a2a', 2]; R = g3Rig(kind, c1, c2, hr[0], hr[1], hr[2] === 0, p && p.num ? String(p.num) : ''); G3.rigs.set(key, R); G3.scene.add(R.root); }
     R.root.visible = true; const tgt = g3P(x, y, 0);
     if (!R.pos) R.pos = tgt.clone();
     const px = R.pos.x, pz = R.pos.z; R.pos.lerp(tgt, Math.min(1, dt * 10)); const vx = (R.pos.x - px) / dt, vz = (R.pos.z - pz) / dt; R.vx += (vx - R.vx) * 0.2; R.vz += (vz - R.vz) * 0.2;
-    const spd = Math.hypot(R.vx, R.vz); let hd = spd > 0.6 ? Math.atan2(-R.vz, R.vx) : Math.atan2(-(10 - faceY - R.pos.z), (faceX - 20) - R.pos.x);
+    const spd = Math.hypot(R.vx, R.vz); const toBall = Math.atan2(-(10 - faceY - R.pos.z), (faceX - 20) - R.pos.x); const mvH = Math.atan2(-R.vz, R.vx);
+    let back = false; let hd = spd > 0.6 ? mvH : toBall;
+    if (st.def && spd > 0.6 && spd < 6) { let dd = mvH - toBall; while (dd > Math.PI) dd -= Math.PI * 2; while (dd < -Math.PI) dd += Math.PI * 2; if (Math.abs(dd) > 1.2) { hd = toBall; back = true; } } // defesa de frente para a bola, a patinar de lado/de costas
+    if (st.block) hd = toBall;
     let dh = hd - R.hdg; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; R.hdg += dh * Math.min(1, dt * 8);
     R.root.position.copy(R.pos); R.root.rotation.y = R.hdg;
-    const sw = MS.sw[key] || 0; if (sw > 0) MS.sw[key] = Math.max(0, sw - dt * 2.4);
-    g3Pose(R, dt, spd, sw); return R;
+    const sw = MS.sw[key]; if (sw && sw.t > 0) sw.t = Math.max(0, sw.t - dt * (sw.k === 'shot' ? 2.6 : 3.4));
+    g3Pose(R, dt, { spd, sw, own: st.own, block: st.block, back }); return R;
   };
   const scr = [];
-  for (const Tm of T) for (const e of Tm.rink) { const key = (e.p.id || e.p.num) + '_' + Tm.side; const [c1, c2] = cols[Tm.side]; const R = place(key, e.gk ? 'gk' : 'pl', e.gk ? cvShade(c1, -0.25) : c1, c2, e.p, e.x, e.y, b.x, b.y); scr.push([R, e]); }
+  G3.ownRig = null; for (const Tm of T) for (const e of Tm.rink) { const key = (e.p.id || e.p.num) + '_' + Tm.side; const [c1, c2] = cols[Tm.side]; const A = m.act; const blk = A && A.by === e && A.set && (A.type === 'BD' || A.type === 'BI'); const ps = m.possSide ? m.possSide() : -1; const R = place(key, e.gk ? 'gk' : 'pl', e.gk ? cvShade(c1, -0.25) : c1, c2, e.p, e.x, e.y, b.x, b.y, { own: b.owner === e, block: blk, def: ps !== Tm.side && !e.gk }); scr.push([R, e]); if (b.owner === e) G3.ownRig = R; }
   MS.refs3 = MS.refs3 || [[b.x - 5, 0.9], [b.x + 5, 19.1]]; MS.refs3[0][0] += (clamp(b.x - 5, 3, 37) - MS.refs3[0][0]) * 0.03; MS.refs3[1][0] += (clamp(b.x + 5, 3, 37) - MS.refs3[1][0]) * 0.03;
   MS.refs3.forEach((r, i) => place('ref' + i, 'ref', '#2c2f36', '#f0c419', null, r[0], r[1], b.x, b.y));
   for (const [k, R] of G3.rigs) if (!seen.has(k)) R.root.visible = false;
   // bola
   const bz = b.fl && b.fl.dur ? Math.sin(Math.min(1, b.fl.t / b.fl.dur) * Math.PI) * (b.fl.curve === 0 ? 0.4 : 0.12) : 0;
-  G3.ball.position.copy(g3P(b.x, b.y, 0.06 + bz)); G3.ball.visible = !m.finished || !!b.fl; G3.ball.rotation.x += dt * 6;
+  if (G3.ownRig && G3.ownRig.stick && !b.fl) { G3.ownRig.root.updateMatrixWorld(true); const bp = G3.ownRig.stick.localToWorld(G3.ownRig.blade.clone()); bp.y = 0.06; G3.ball.position.lerp(bp, G3.ballAt ? 0.6 : 1); G3.ballAt = true; } else { G3.ball.position.copy(g3P(b.x, b.y, 0.06 + bz)); G3.ballAt = false; } G3.ball.visible = !m.finished || !!b.fl; G3.ball.rotation.x += dt * 6;
   const own = b.owner; G3.ringOwn.visible = !!own; if (own) G3.ringOwn.position.copy(g3P(own.x, own.y, 0.012));
   const selE = MS.sel && [...T[0].rink, ...T[1].rink].find((x) => x.p.id === MS.sel); G3.ringSel.visible = !!selE; if (selE) G3.ringSel.position.copy(g3P(selE.x, selE.y, 0.014));
   // público salta nos golos
@@ -3583,7 +3607,7 @@ function g3Render(m) {
   else if (mode === 'perto') { const cx = clamp(fx, 6, 34); pos = g3P(cx - 1.5, -6.5, 4.6); look = g3P(cx, clamp(b.y, 5, 15), 0.4); }
   else if (mode === 'baliza') { const left = fx < 20; pos = g3P(left ? -5.5 : 45.5, 10 + (b.y - 10) * 0.25, 4.2); look = g3P(left ? Math.max(fx, 6) : Math.min(fx, 34), 10 + (b.y - 10) * 0.6, 0.4); }
   else { const cx = clamp(fx, 11, 29); pos = g3P(cx, -12.5, 9.6); look = g3P(cx, 9.8, 0); }
-  if (!G3.cpos || G3.cmode !== mode) { G3.cpos = pos.clone(); G3.clook = look.clone(); G3.cmode = mode; } else { G3.cpos.lerp(pos, Math.min(1, dt * 2.2)); G3.clook.lerp(look, Math.min(1, dt * 3)); }
+  if (!G3.cpos || G3.cmode !== mode) { G3.cpos = pos.clone(); G3.clook = look.clone(); G3.cmode = mode; } else { const fk = mode === 'perto' || mode === 'baliza' ? 4 : 2.2; G3.cpos.lerp(pos, Math.min(1, dt * fk)); G3.clook.lerp(look, Math.min(1, dt * fk * 1.4)); }
   G3.cam.position.copy(G3.cpos); G3.cam.lookAt(G3.clook); G3.cam.fov = mode === 'alto' ? 34 : mode === 'perto' ? 38 : mode === 'baliza' ? 46 : 33; G3.cam.updateProjectionMatrix();
   G3.r.render(G3.scene, G3.cam);
   // camada 2D por cima: etiquetas, placar, radar
