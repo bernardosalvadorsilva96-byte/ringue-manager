@@ -360,6 +360,10 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 .prli .x{background:none;border:0;color:#8b98ad;padding:0 12px;cursor:pointer}
 @media(max-width:1000px){.prwrap{grid-template-columns:1fr}.prt{min-width:54px;font-size:10.5px}}
 #cv{position:relative;z-index:1}#cv3{z-index:0;pointer-events:none}
+.cmo{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cmo>div{flex:1}.cmo small,.cmd small{display:block;color:#8b98ad;font-size:11.5px}
+.cmv{font-weight:800;font-size:15px;white-space:nowrap}.cmv small{font-weight:400;color:#8b98ad;font-size:11px;margin-left:2px}
+.cmslot{margin-top:8px}.cmd{padding:6px 0}.cmd b{font-size:14px}
+.cmsup{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.cms{display:flex;flex-direction:column;gap:5px;padding:12px!important;margin:0!important}.cms em{font-style:normal;color:#e3b341;font-size:12px}.cms small{color:#8b98ad;font-size:11.5px}
 </style></head><body><div id="app"></div><script>
 void 0,
 /**
@@ -2513,11 +2517,11 @@ const NAV = [
   ['Treino', [['treino', 'Microciclo', 'whistle'], ['carga', 'Carga e lesões', 'pulse']]],
   ['Mercado', [['mercado', 'Transferências', 'swap']]],
   ['Competições', [['comp', 'Competições', 'trophy'], ['intl', 'Internacional', 'globe']]],
-  ['Clube', [['financas', 'Finanças', 'coin'], ['direcao', 'Direção', 'building'], ['relatorios', 'Relatórios', 'chart'], ['carreira', 'Carreira', 'star']]],
+  ['Clube', [['financas', 'Finanças', 'coin'], ['comercial', 'Comercial', 'chart'], ['direcao', 'Direção', 'building'], ['relatorios', 'Relatórios', 'chart'], ['carreira', 'Carreira', 'star']]],
   ['Jogo', [['editor', 'Editor de dados', 'edit'], ['opcoes', 'Opções', 'gear']]],
 ];
 const PAGE_T = Object.fromEntries(NAV.flatMap(([g, it]) => it.map(([k, t]) => [k, [t, g]])));
-function pageFns() { return { inicio: tabInicio, caixa: tabEmail, calendario: tabCal, plantel: tabPlantel, tatica: tabTatica, jogadas: tabJogadas, prancheta: tabPrancheta, formacao: tabFormacao, treino: tabTreino, carga: tabCarga, mercado: tabMercado, comp: tabCompeticao, intl: tabIntl, financas: tabFinancas, direcao: tabDirecao, relatorios: tabRelatorios, carreira: tabCarreira, editor: tabEditor, opcoes: tabOpcoes }; }
+function pageFns() { return { inicio: tabInicio, caixa: tabEmail, calendario: tabCal, plantel: tabPlantel, tatica: tabTatica, jogadas: tabJogadas, prancheta: tabPrancheta, formacao: tabFormacao, treino: tabTreino, carga: tabCarga, mercado: tabMercado, comp: tabCompeticao, intl: tabIntl, financas: tabFinancas, comercial: tabComercial, direcao: tabDirecao, relatorios: tabRelatorios, carreira: tabCarreira, editor: tabEditor, opcoes: tabOpcoes }; }
 function legacyTab() {
   const t = UI.tab;
   if (t === 'equipa') UI.tab = UI.subE || 'plantel';
@@ -2994,6 +2998,89 @@ function tabPrancheta() {
       delete A.fromBall; st().arr.push(A); prDraw(); }
   };
 }
+// =================== DEPARTAMENTO COMERCIAL ===================
+// Patrocínios por espaço (camisola, manga, calções, piso, tabelas), naming do pavilhão ou da equipa,
+// investidores que compram parte do clube e escolha do fornecedor de material.
+// Patrocinadores, naming e investidores são fictícios; os fornecedores de material são as marcas indicadas pelo treinador.
+const COM_SLOTS = [['principal', 'Frente da camisola', 0.3], ['manga', 'Manga', 0.1], ['calcoes', 'Calções', 0.08], ['piso', 'Piso do ringue', 0.12], ['tabelas', 'Tabelas', 0.15]];
+const COM_BRANDS = ['Oeste Verde Energia', 'Tejo Construções', 'Caixa Ribeiro', 'Vale Frio Lacticínios', 'Moinho Azul', 'Serra Alta Transportes', 'Nortefibra', 'Solmar Imobiliária', 'Quinta do Sobral', 'Farol Telecom', 'Atalaia Seguros', 'Padaria Estrela', 'Metalúrgica Lis', 'Horizonte Viagens', 'Talhos Ribamar', 'AutoCentro Lusa', 'Clínica Bem-Estar', 'Pedreiras do Sul'];
+const COM_INVEST = [['Grupo Atlas Capital', 'fundo de investimento'], ['Manuel Teixeira', 'empresário da construção'], ['Família Brandão', 'industriais do calçado'], ['Rui Valadares', 'ex-jogador e empresário'], ['Oceano Sports Holding', 'grupo internacional'], ['Ana Cordeiro', 'empresária do turismo']];
+const COM_SUP = [ // marcas fictícias (só nomes, sem logótipos; os efeitos são do jogo)
+  { id: 'reno', n: 'Rodaforte', d: 'Patins, sticks e proteções', eff: { pat: 1.0, rem: 0.8 }, k: 0.75, txt: '+ patinagem e remate' },
+  { id: 'azemad', n: 'Stickmar', d: 'Sticks, rodas e equipamentos', eff: { rem: 1.2, tec: 0.8 }, k: 0.7, txt: '+ remate e técnica' },
+  { id: 'toor', n: 'Ibéria Rink', d: 'Material de hóquei em patins', eff: { pas: 1.0, tec: 0.6 }, k: 0.85, txt: '+ passe e técnica' },
+  { id: 'tvd', n: 'Guardião', d: 'Material de hóquei em patins', eff: { ref: 1.2, col: 1.0 }, k: 0.85, txt: '+ guarda-redes (reflexos e colocação)' },
+  { id: 'jet', n: 'Quadline', d: 'Material de hóquei em patins', eff: { pat: 0.8, fis: 0.8 }, k: 0.9, txt: '+ patinagem e físico' },
+  { id: 'etissport', n: 'Oeste Pro', d: 'Equipamentos de jogo e treino', eff: { fis: 0.6 }, k: 1.25, txt: 'contrato mais rentável, + físico ligeiro' },
+  { id: 'rollerone', n: 'Rolltec', d: 'Patins e componentes', eff: { pat: 1.5 }, k: 0.75, txt: '+ patinagem' },
+];
+function comRng() { return Math.random(); }
+function comBase() { const F = S.fin; return Math.max(3000, S.com.base0 || F.spons); }
+function comInit() {
+  if (S.com && S.com.club === S.clubId) return S.com;
+  S.com = { club: S.clubId, base0: S.fin.spons, deals: {}, offers: [], naming: null, investor: null, supplier: null, supOff: [], search: -99, hist: [] };
+  comOffers(true); comRecalc(); return S.com;
+}
+function comRecalc() { const K = S.com; let v = K.base0 * 0.5; for (const k in K.deals) if (K.deals[k]) v += K.deals[k].val; if (K.naming) v += K.naming.val; if (K.supplier) v += K.supplier.val; S.fin.spons = Math.round(v); }
+function comPick(list, used) { const l = list.filter((x) => !used.has(x)); return l[Math.floor(comRng() * l.length)] || list[0]; }
+function comOffers(all) {
+  const K = S.com; const base = comBase(); const used = new Set(Object.values(K.deals).filter(Boolean).map((d) => d.brand)); const form = clamp((S.board ? S.board.conf : 60) / 60, 0.7, 1.4);
+  K.offers = K.offers.filter((o) => o.s === S.season && !all);
+  for (const [slot, , w] of COM_SLOTS) { if (K.deals[slot]) continue; const n = 1 + (comRng() < 0.6 ? 1 : 0); for (let i = 0; i < n; i++) { const yrs = 1 + Math.floor(comRng() * 3); const b = comPick(COM_BRANDS, used); used.add(b); K.offers.push({ id: 'o' + Math.random().toString(36).slice(2, 8), slot, brand: b, val: Math.round(base * w * (0.75 + comRng() * 0.6) * form * (yrs === 3 ? 0.92 : 1) / 50) * 50, yrs, s: S.season }); } }
+  // naming
+  if (!K.naming && comRng() < (all ? 0.9 : 0.5)) { const kind = comRng() < 0.7 ? 'pavilhão' : 'equipa'; const b = comPick(COM_BRANDS, used); const yrs = 2 + Math.floor(comRng() * 4); K.offers.push({ id: 'n' + Math.random().toString(36).slice(2, 8), slot: 'naming', kind, brand: b, val: Math.round(base * (kind === 'equipa' ? 0.55 : 0.35) * (0.8 + comRng() * 0.5) / 50) * 50, yrs, s: S.season }); }
+  // investidores
+  if (!K.investor && comRng() < (all ? 0.6 : 0.35)) { const [nm, who] = COM_INVEST[Math.floor(comRng() * COM_INVEST.length)]; const stake = [25, 40, 51, 70][Math.floor(comRng() * 4)]; const val = Math.round(base * (1.2 + comRng() * 1.8) * (stake / 40) / 100) * 100; K.offers.push({ id: 'i' + Math.random().toString(36).slice(2, 8), slot: 'investidor', brand: nm, who, stake, val, goal: stake >= 51 ? 'lutar pelo título / subida' : 'terminar na metade de cima da tabela', s: S.season }); }
+  // fornecedores de material
+  if (!K.supplier) K.supOff = COM_SUP.map((x) => ({ id: x.id, val: Math.round(base * 0.08 * x.k * (0.85 + comRng() * 0.3) / 50) * 50, yrs: 2 }));
+}
+function comAccept(id) {
+  const K = S.com; const o = K.offers.find((x) => x.id === id); if (!o) return;
+  if (o.slot === 'naming') { K.naming = { brand: o.brand, kind: o.kind, val: o.val, left: o.yrs }; if (o.kind === 'equipa') S.board.conf = Math.max(0, S.board.conf - 3); news((o.kind === 'pavilhão' ? 'O pavilhão do ' + me().name + ' passa a chamar-se Pavilhão ' + o.brand : 'A equipa sénior do ' + me().name + ' passa a ter o nome ' + o.brand) + '.', 'big'); }
+  else if (o.slot === 'investidor') { K.investor = { name: o.brand, who: o.who, stake: o.stake, val: o.val, goal: o.goal, since: S.season, pat: 100 }; S.fin.money += o.val; S.fin.tbudget += Math.round(o.val * 0.5); S.board.txt = S.board.txt + ' · Investidor: ' + o.goal; news(o.brand + ' (' + o.who + ') adquire ' + o.stake + '% do ' + me().name + ' e injeta ' + eur(o.val) + '.', 'big'); }
+  else { K.deals[o.slot] = { brand: o.brand, val: o.val, left: o.yrs }; news(o.brand + ' é o novo patrocinador do ' + me().name + ' (' + COM_SLOTS.find((x) => x[0] === o.slot)[1].toLowerCase() + ').', 'info'); }
+  K.offers = K.offers.filter((x) => x.slot !== o.slot || (o.slot !== 'naming' && o.slot !== 'investidor' && x.slot !== o.slot));
+  if (o.slot !== 'naming' && o.slot !== 'investidor') K.offers = K.offers.filter((x) => x.slot !== o.slot);
+  comRecalc(); save();
+}
+function comSupplier(id) { const K = S.com; const o = K.supOff.find((x) => x.id === id); const d = COM_SUP.find((x) => x.id === id); if (!o || !d) return; K.supplier = { id, n: d.n, val: o.val, left: o.yrs }; comRecalc(); news(d.n + ' é o novo fornecedor de material do ' + me().name + '.', 'info'); save(); }
+function comSupEff() { const K = S.com; if (!K || K.club !== S.clubId || !K.supplier) return null; const d = COM_SUP.find((x) => x.id === K.supplier.id); return d && Object.keys(d.eff).length ? d.eff : null; }
+function comSeasonEnd() {
+  const K = S.com; if (!K || K.club !== S.clubId) return;
+  for (const k of Object.keys(K.deals)) { const d = K.deals[k]; if (d && --d.left <= 0) { mail('Departamento comercial', 'Fim de contrato: ' + d.brand, 'Terminou o contrato de patrocínio com ' + d.brand + '. Há novas propostas em Clube › Comercial.'); K.deals[k] = null; } }
+  if (K.naming && --K.naming.left <= 0) { mail('Departamento comercial', 'Fim do naming', 'Terminou o acordo de naming com ' + K.naming.brand + '.'); K.naming = null; }
+  if (K.supplier && --K.supplier.left <= 0) { mail('Departamento comercial', 'Fim do contrato de material', 'Terminou o contrato com ' + K.supplier.n + '. Escolhe o novo fornecedor de material.'); K.supplier = null; }
+  if (K.investor) { const last = (S.career.seasons || []).slice(-1)[0]; if (last && !last.ok) { K.investor.pat -= 40; mail(K.investor.name, 'Época abaixo do esperado', 'Investi neste clube para ' + K.investor.goal + '. Esta época ficou aquém. Espero melhorias rápidas.'); if (K.investor.pat <= 0) { S.board.conf = Math.max(0, S.board.conf - 25); mail('Direção', 'Pressão do investidor', 'O investidor maioritário perdeu a paciência e pede resultados imediatos. A tua posição está em risco.'); } } else if (last) { K.investor.pat = Math.min(100, K.investor.pat + 20); mail(K.investor.name, 'Parabéns pela época', 'Objetivos cumpridos. Vou reforçar o orçamento da próxima época em ' + eur(Math.round(K.investor.val * 0.2)) + '.'); S.fin.money += Math.round(K.investor.val * 0.2); } }
+  K.base0 = Math.round(K.base0 * 1.03); comOffers(true); comRecalc();
+  mail('Departamento comercial', 'Novas propostas comerciais', 'Há ' + K.offers.length + ' propostas para analisar (patrocínios' + (K.offers.some((o) => o.slot === 'naming') ? ', naming' : '') + (K.offers.some((o) => o.slot === 'investidor') ? ', investidores' : '') + '). Vê em Clube › Comercial.');
+}
+function tabComercial() {
+  const K = comInit(); const F = S.fin; const c = me(); const sum = (K.base0 * 0.5);
+  const row = (o) => `<div class="cmo"><div><b>${esc(o.brand)}</b><small>${o.slot === 'investidor' ? esc(o.who) + ' · ' + o.stake + '% do clube · exige: ' + esc(o.goal) : o.yrs + ' época(s)'}${o.kind ? ' · naming do ' + o.kind : ''}</small></div><span class="cmv">${eur(o.val)}${o.slot === 'investidor' ? '' : '<small>/época</small>'}</span><button class="btn small pri" data-acc="${o.id}">Aceitar</button></div>`;
+  const cur = (d, lbl) => d ? `<div class="cmd"><b>${esc(d.brand)}</b><small>${eur(d.val)}/época · ${d.left} época(s)</small></div>` : `<div class="cmd muted small">Sem ${lbl}</div>`;
+  const canSearch = S.week - (K.search || -99) >= 4 || K.searchS !== S.season;
+  $('#main').innerHTML = `<div class="grid3"><div class="card kpi"><span>Receitas comerciais (época)</span><b>${eur(F.spons)}</b></div><div class="card kpi"><span>Naming</span><b>${K.naming ? esc((K.naming.kind === 'pavilhão' ? 'Pavilhão ' : '') + K.naming.brand) : '—'}</b></div><div class="card kpi"><span>Estrutura acionista</span><b>${K.investor ? esc(K.investor.name) + ' ' + K.investor.stake + '%' : 'Clube (sócios)'}</b></div></div>
+   <div class="grid2"><div class="card"><h3>Patrocínios</h3><table class="tbl">${COM_SLOTS.map(([k, n]) => `<tr><td>${n}</td><td>${cur(K.deals[k], 'patrocinador')}</td></tr>`).join('')}<tr><td>Apoios gerais e quotas</td><td class="r">${eur(sum)}</td></tr></table>
+     <h4>Propostas</h4>${K.offers.filter((o) => COM_SLOTS.some((s2) => s2[0] === o.slot)).map((o) => `<div class="cmslot muted small">${COM_SLOTS.find((s2) => s2[0] === o.slot)[1]}</div>` + row(o)).join('') || '<p class="muted small">Sem propostas pendentes.</p>'}
+     <button class="btn" id="cmSearch" ${canSearch ? '' : 'disabled'}>🔎 Procurar novos patrocinadores</button><p class="muted small">O departamento comercial pode procurar novas propostas uma vez por mês. Bons resultados e a confiança da direção valorizam os contratos.</p></div>
+    <div><div class="card"><h3>Naming</h3><p class="muted small">Vende o nome do pavilhão (ou da equipa sénior) a uma empresa. O naming da equipa rende mais, mas os sócios não gostam tanto.</p>${K.naming ? cur(K.naming, '') : K.offers.filter((o) => o.slot === 'naming').map(row).join('') || '<p class="muted small">Sem propostas de naming de momento.</p>'}</div>
+     <div class="card"><h3>Investidores</h3><p class="muted small">Particulares ou grupos que querem investir no desporto e comprar parte do clube. Injetam dinheiro de imediato, mas exigem resultados.</p>${K.investor ? `<div class="cmd"><b>${esc(K.investor.name)}</b><small>${esc(K.investor.who)} · ${K.investor.stake}% · exige ${esc(K.investor.goal)} · paciência ${K.investor.pat}%</small></div>` : K.offers.filter((o) => o.slot === 'investidor').map(row).join('') || '<p class="muted small">Nenhum investidor interessado de momento.</p>'}</div></div></div>
+   <div class="card"><h3>Fornecedor de material</h3><p class="muted small">Patins, sticks, proteções e equipamentos. Cada marca paga um valor por época e dá um pequeno bónus de rendimento ao plantel sénior.</p>
+    ${K.supplier ? `<div class="cmd"><b>${esc(K.supplier.n)}</b><small>${eur(K.supplier.val)}/época · ${K.supplier.left} época(s) · ${esc(COM_SUP.find((x) => x.id === K.supplier.id).txt)}</small></div>` : `<div class="cmsup">${COM_SUP.map((d) => { const o = K.supOff.find((x) => x.id === d.id) || { val: 0, yrs: 2 }; return `<div class="card cms"><b>${d.n}</b><small>${d.d}</small><span class="cmv">${eur(o.val)}<small>/época</small></span><em>${d.txt}</em><button class="btn small pri" data-sup="${d.id}">Escolher</button></div>`; }).join('')}</div>`}
+    <p class="muted small">Os bónus e os valores dos contratos são do jogo, não refletem a qualidade real das marcas.</p></div>`;
+  document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => { const o = K.offers.find((x) => x.id === b.dataset.acc); const go = () => { comAccept(b.dataset.acc); tabComercial(); toast('Contrato assinado'); }; if (o && o.slot === 'investidor') confirmBox(`Vender ${o.stake}% do clube a ${o.brand} por ${eur(o.val)}? O investidor vai exigir: ${o.goal}.`, go); else go(); }));
+  document.querySelectorAll('[data-sup]').forEach((b) => (b.onclick = () => { comSupplier(b.dataset.sup); tabComercial(); toast('Fornecedor escolhido'); }));
+  if ($('#cmSearch')) $('#cmSearch').onclick = () => { K.search = S.week; K.searchS = S.season; comOffers(false); save(); tabComercial(); };
+}
+// bónus do material aplicado à equipa do treinador nos jogos
+const _teamForCom = teamFor;
+teamFor = function (club, tier, user) {
+  const T = _teamForCom(club, tier, user); const eff = user && tier !== 'u19' && tier !== 'u17' ? comSupEff() : null;
+  if (eff) T.squad = T.squad.map((p) => { if (!p) return p; const a = Object.assign({}, p.attrs); for (const k in eff) if (a[k] != null) a[k] = Math.min(99, a[k] + eff[k]); return Object.assign(Object.create(Object.getPrototypeOf(p)), p, { attrs: a }); });
+  return T;
+};
+const _endSeasonCom = endSeason;
+endSeason = function () { if (S.com && S.com.club === S.clubId) comSeasonEnd(); _endSeasonCom(); };
 // =================== AVATAR DO TREINADOR (v2, mais detalhado) ===================
 const CAV = {
   skin: ['#f8dcc4', '#f1c7a5', '#e6b48c', '#d9a07a', '#c68b59', '#a86b3c', '#7a4a2a', '#563322'],
@@ -3448,10 +3535,13 @@ function g3Build(m, cols) {
   S3.add(new THREE.HemisphereLight(0xe6eeff, 0x3a2a18, 0.62));
   const sun = new THREE.DirectionalLight(0xfff6e8, 1.35); sun.position.set(6, 24, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 14, bottom: -14, near: 5, far: 60 }); sun.shadow.bias = -0.0005; sun.shadow.radius = 3; S3.add(sun);
   for (const x of [-12, 0, 12]) { const pl = new THREE.PointLight(0xfff2dc, 0.55, 40, 1.4); pl.position.set(x, 11, 2); S3.add(pl); }
+  { const room = new THREE.Scene(); const rm = new THREE.Mesh(new THREE.BoxGeometry(80, 24, 50), new THREE.MeshBasicMaterial({ color: 0x1a2130, side: THREE.BackSide })); room.add(rm);
+    for (let x = -24; x <= 24; x += 8) for (let z = -15; z <= 15; z += 10) { const l = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.4), new THREE.MeshBasicMaterial({ color: 0xffffff })); l.rotation.x = Math.PI / 2; l.position.set(x, 11.5, z); room.add(l); }
+    const pm = new THREE.PMREMGenerator(G3.r); S3.environment = pm.fromScene(room, 0.03).texture; pm.dispose(); }
   // chão exterior e ringue
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(120, 80), g3Mat('#2a3242', { roughness: 0.9 })); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.01; outer.receiveShadow = true; S3.add(outer);
   const fg = new THREE.ShapeGeometry(g3RoundShape(1.6, 0), 24); const uv = fg.attributes.uv, pos = fg.attributes.position; for (let i = 0; i < uv.count; i++) { const x = pos.getX(i) + 20, y = pos.getY(i) + 10; uv.setXY(i, x / 40, 1 - y / 20); }
-  const ft = g3Tex(g3FloorTex(home, S.piso || 'madeira')); const floor = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.32, metalness: 0.02 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S3.add(floor);
+  const ft = g3Tex(g3FloorTex(home, S.piso || 'madeira')); const floor = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.32, metalness: 0.02 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S3.add(floor); G3.floorM = floor.material; G3.hideRefl = [floor, outer];
   // tabelas (segmentos à volta dos cantos arredondados); a do lado da câmara fica translúcida
   const RRp = rinkRR(1.6); const bw = g3Mat('#eef1f4', { roughness: 0.55, side: THREE.DoubleSide }), bnear = new THREE.MeshStandardMaterial({ color: '#eef1f4', roughness: 0.5, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }), railM = g3Mat(home, { metalness: 0.2, roughness: 0.4 });
   for (let i = 0; i < RRp.length; i++) { const a2 = RRp[i], c2 = RRp[(i + 1) % RRp.length]; const A = g3P(a2[0], a2[1], 0), Cc = g3P(c2[0], c2[1], 0); const len = A.distanceTo(Cc); if (len < 0.01) continue; const near = (a2[1] + c2[1]) / 2 < 1.2;
@@ -3461,7 +3551,9 @@ function g3Build(m, cols) {
   { const nc = document.createElement('canvas'); nc.width = nc.height = 64; const ng = nc.getContext('2d'); ng.strokeStyle = 'rgba(30,30,30,.55)'; ng.lineWidth = 2; ng.strokeRect(0, 0, 64, 64); const nt = g3Tex(nc); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.repeat.set(70, 18);
     for (const sd of [0, 1]) { const net = new THREE.Mesh(new THREE.PlaneGeometry(24, 6), new THREE.MeshBasicMaterial({ map: nt, transparent: true, side: THREE.DoubleSide, depthWrite: false })); net.rotation.y = Math.PI / 2; net.position.set(sd ? 20.9 : -20.9, 4, -1); S3.add(net); } }
   // publicidade nas tabelas (lado do fundo e topos)
-  const ads = [['RINGUE MANAGER', '#0f2a4a', '#fff'], ['HÓQUEI EM PATINS', home, '#fff'], [m.T[0].name.toUpperCase(), '#12304f', '#fff'], ['ÉPOCA 2026/27', '#fff', '#0f2a4a'], ['RINGUE MANAGER', home, '#fff'], [m.T[1].name.toUpperCase(), '#12304f', '#fff'], ['FAIR PLAY', '#fff', '#0f2a4a'], ['HÓQUEI EM PATINS', '#0f2a4a', '#fff']];
+  const CK = S.com && S.com.club === S.clubId && me().name === m.T[0].name ? S.com : null; const spB = CK ? Object.values(CK.deals).filter(Boolean).map((d) => d.brand.toUpperCase()) : [];
+  G3.pavName = CK && CK.naming && CK.naming.kind === 'pavilhão' ? 'PAVILHÃO ' + CK.naming.brand.toUpperCase() : null;
+  const ads = [[spB[0] || 'RINGUE MANAGER', '#0f2a4a', '#fff'], [spB[1] || 'HÓQUEI EM PATINS', home, '#fff'], [m.T[0].name.toUpperCase(), '#12304f', '#fff'], [spB[2] || 'ÉPOCA 2026/27', '#fff', '#0f2a4a'], [spB[3] || 'RINGUE MANAGER', home, '#fff'], [m.T[1].name.toUpperCase(), '#12304f', '#fff'], ['FAIR PLAY', '#fff', '#0f2a4a'], ['HÓQUEI EM PATINS', '#0f2a4a', '#fff']];
   ads.forEach(([t, b, f], i) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.68), new THREE.MeshStandardMaterial({ map: g3Tex(g3AdTex(t, b, f)), roughness: 0.6 })); p.position.copy(g3P(1.9 + i * 4.6 + 2.2, 19.985, 0.5)); S3.add(p); });
   for (const sd of [0, 1]) for (let j = 0; j < 3; j++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.68), new THREE.MeshStandardMaterial({ map: g3Tex(g3AdTex(j === 1 ? 'RINGUE MANAGER' : 'HÓQUEI EM PATINS', j === 1 ? home : '#0f2a4a', '#fff')), roughness: 0.6 })); p.rotation.y = sd ? -Math.PI / 2 : Math.PI / 2; p.position.copy(g3P(sd ? 39.985 : 0.015, 3.6 + j * 6.4, 0.5)); S3.add(p); }
   // balizas: estrutura laranja e rede
@@ -3482,7 +3574,7 @@ function g3Build(m, cols) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(90, 26), g3Mat('#151c27', { roughness: 1 })); wall.position.set(0, 12, -23); S3.add(wall);
   { const roofM = new THREE.LineBasicMaterial({ color: 0x3a4250 }); const pts = []; for (let x = -36; x <= 36; x += 3) { pts.push(new THREE.Vector3(x, 15, -24), new THREE.Vector3(x, 17.5, 14)); } for (let z = -24; z <= 14; z += 2.5) { pts.push(new THREE.Vector3(-36, 15 + (z + 24) / 38 * 2.5, z), new THREE.Vector3(36, 15 + (z + 24) / 38 * 2.5, z)); } for (let x = -36; x < 36; x += 3) for (let z = -24; z < 14; z += 5) { pts.push(new THREE.Vector3(x, 15 + (z + 24) / 38 * 2.5, z), new THREE.Vector3(x + 3, 15 + (z + 26.5) / 38 * 2.5, z + 2.5)); } S3.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), roofM));
     const led = new THREE.MeshBasicMaterial({ color: 0xffffff }); for (let x = -15; x <= 15; x += 6) for (let z = -12; z <= 8; z += 5) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 12), led); l.position.set(x, 13.5, z); S3.add(l); }
-    const bn = [[(G3.homeName || '').toUpperCase(), home, '#fff'], ['RINGUE MANAGER', '#0f2a4a', '#fff'], ['HÓQUEI EM PATINS', '#f2f2f2', '#0f2a4a'], ['PLACARD', '#12304f', '#fff'], ['FEDERAÇÃO DE PATINAGEM', '#f2f2f2', home]];
+    const bn = [[G3.pavName || (G3.homeName || '').toUpperCase(), home, '#fff'], ['RINGUE MANAGER', '#0f2a4a', '#fff'], ['HÓQUEI EM PATINS', '#f2f2f2', '#0f2a4a'], ['PLACARD', '#12304f', '#fff'], ['FEDERAÇÃO DE PATINAGEM', '#f2f2f2', home]];
     bn.forEach(([t, b2, f2], i) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.6), new THREE.MeshBasicMaterial({ map: g3Tex(g3AdTex(t, b2, f2)) })); p.position.set(-24 + i * 12, 9.6, -22.9); S3.add(p); }); }
   for (let i = -3; i <= 3; i++) { const lp = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.15, 1), new THREE.MeshBasicMaterial({ color: 0xfff6e0 })); lp.position.set(i * 7, 15, -2); S3.add(lp); }
   const R = mulberry(5); const seatsP = []; for (let r = 0; r < 12; r++) for (let x = -31; x <= 31; x += 0.62) if (R() < 0.82) seatsP.push([x + (R() - 0.5) * 0.1, 1.27 + r * 0.6, -(11.5 + r * 0.88), R()]);
@@ -3499,7 +3591,7 @@ function g3Build(m, cols) {
   const ringSel = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.62, 32), new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.9 })); ringSel.rotation.x = -Math.PI / 2; ringSel.position.y = 0.012; S3.add(ringSel);
   // bola
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshStandardMaterial({ color: '#e8641e', roughness: 0.45 })); ball.castShadow = true; S3.add(ball);
-  return { scene: S3, ball, ringOwn, ringSel, crowd: { bodies, heads, P: seatsP } };
+  return { scene: S3, sun, ball, ringOwn, ringSel, crowd: { bodies, heads, P: seatsP } };
 }
 
 // ---------- atleta articulado ----------
@@ -3561,7 +3653,8 @@ function g3Rig(kind, c1, c2, skin, hc, bald, num) {
 // condução «enrolada» (a bola anda de um lado para o outro na curva do stick), passe empurrado, «stickada» com
 // o stick abaixo do ombro (regra), e bloqueio de pernas afastadas com o stick junto ao corpo.
 function g3Pose(R, dt, o) {
-  const { spd, sw, own, block, back, kneel } = o; const gk = R.gk; R.t += dt;
+  const { spd, sw, own, block, back, kneel, celeb } = o; const gk = R.gk; R.t += dt;
+  if (celeb) { const j = Math.abs(Math.sin(R.t * 6)); R.torso.rotation.z = 0.05; R.head.rotation.z = -0.15; R.hips.position.y = 0.86 + j * 0.05; R.legs.forEach((L) => { L.hp.rotation.set(0, 0, 0.15); L.kn.rotation.z = -0.25; L.ft.rotation.z = 0.1; }); const [A0, A1] = R.arms; A0.sh.rotation.set(0.5, 0, 2.6 + j * 0.3); A0.el.rotation.z = 0.2; A1.sh.rotation.set(-0.5, 0, 2.6 + j * 0.3); A1.el.rotation.z = 0.2; if (R.stick) R.stick.rotation.set(0, 0, 2.2); return; }
   R.kn0 = (R.kn0 || 0) + ((kneel ? 1 : 0) - (R.kn0 || 0)) * Math.min(1, dt * 6);
   if (gk && R.kn0 > 0.5) { R.torso.rotation.z = -0.12; R.hips.position.y = 0.42; R.hips.rotation.y = 0; R.legs.forEach((L, i) => { const sg = i ? 1 : -1; L.hp.rotation.z = 0.05; L.hp.rotation.x = sg * 0.42; L.kn.rotation.z = -1.5; L.ft.rotation.z = 0.2; }); const [A0, A1] = R.arms; A0.sh.rotation.set(0.6, 0, 0.6); A0.el.rotation.z = 0.4; A1.sh.rotation.set(-0.7, 0, 0.6); A1.el.rotation.z = 0.5; if (R.stick) R.stick.rotation.set(0.4, 0, 0.5); return; }
   const mv = Math.min(1, spd / 3.5); const amp = Math.min(0.5, spd * 0.11); R.ph += dt * (1.4 + spd * 1.25);
@@ -3630,10 +3723,10 @@ function g3Render(m) {
     let dh = hd - R.hdg; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; R.hdg += dh * Math.min(1, dt * 8);
     R.root.position.copy(R.pos); R.root.rotation.y = R.hdg;
     const sw = MS.sw[key]; if (sw && sw.t > 0) sw.t = Math.max(0, sw.t - dt * (sw.k === 'shot' ? 2.6 : 3.4));
-    g3Pose(R, dt, { spd, sw, own: st.own, block: st.block, back, kneel: st.kneel }); return R;
+    g3Pose(R, dt, { spd, sw, own: st.own, block: st.block, back, kneel: st.kneel, celeb: st.celeb }); return R;
   };
   const scr = [];
-  G3.ownRig = null; for (const Tm of T) for (const e of Tm.rink) { const key = (e.p.id || e.p.num) + '_' + Tm.side; const [c1, c2] = cols[Tm.side]; const A = m.act; const blk = A && A.by === e && A.set && (A.type === 'BD' || A.type === 'BI'); const ps = m.possSide ? m.possSide() : -1; const R = place(key, e.gk ? 'gk' : 'pl', e.gk ? cvShade(c1, -0.25) : c1, c2, e.p, e.x, e.y, b.x, b.y, { own: b.owner === e, block: blk, def: ps !== Tm.side && !e.gk, kneel: e.gk && Math.hypot(b.x - e.x, b.y - e.y) < 7.5 && ps !== Tm.side }); scr.push([R, e]); if (b.owner === e) G3.ownRig = R; }
+  G3.ownRig = null; for (const Tm of T) for (const e of Tm.rink) { const key = (e.p.id || e.p.num) + '_' + Tm.side; const [c1, c2] = cols[Tm.side]; const A = m.act; const blk = A && A.by === e && A.set && (A.type === 'BD' || A.type === 'BI'); const ps = m.possSide ? m.possSide() : -1; const R = place(key, e.gk ? 'gk' : 'pl', e.gk ? cvShade(c1, -0.25) : c1, c2, e.p, e.x, e.y, b.x, b.y, { own: b.owner === e, block: blk, def: ps !== Tm.side && !e.gk, kneel: e.gk && Math.hypot(b.x - e.x, b.y - e.y) < 7.5 && ps !== Tm.side, celeb: G3.celeb && G3.celeb.side === Tm.side && !e.gk }); scr.push([R, e]); if (b.owner === e) G3.ownRig = R; }
   MS.refs3 = MS.refs3 || [[b.x - 5, 0.9], [b.x + 5, 19.1]]; MS.refs3[0][0] += (clamp(b.x - 5, 3, 37) - MS.refs3[0][0]) * 0.03; MS.refs3[1][0] += (clamp(b.x + 5, 3, 37) - MS.refs3[1][0]) * 0.03;
   MS.refs3.forEach((r, i) => place('ref' + i, 'ref', '#2c2f36', '#f0c419', null, r[0], r[1], b.x, b.y));
   for (const [k, R] of G3.rigs) if (!seen.has(k)) R.root.visible = false;
@@ -3643,17 +3736,28 @@ function g3Render(m) {
   const own = b.owner; G3.ringOwn.visible = !!own; if (own) { if (G3.ownRig) { G3.ringOwn.position.copy(G3.ownRig.root.position); G3.ringOwn.position.y = 0.012; } else G3.ringOwn.position.copy(g3P(own.x, own.y, 0.012)); }
   const selE = MS.sel && [...T[0].rink, ...T[1].rink].find((x) => x.p.id === MS.sel); G3.ringSel.visible = !!selE; if (selE) G3.ringSel.position.copy(g3P(selE.x, selE.y, 0.014));
   // público salta nos golos
-  const gN = (m.goals || []).length; if (gN !== G3.cgN) { if (G3.cgN != null) G3.jump = 3; G3.cgN = gN; }
+  const gN = (m.goals || []).length; if (gN !== G3.cgN) { if (G3.cgN != null && m.goals[gN - 1]) { G3.jump = 3; const g = m.goals[gN - 1]; G3.celeb = { side: g.side != null ? g.side : (g.sc && T[0].rink.some((x) => x.p === g.sc) ? 0 : 1), t: 3.2, sc: g.sc }; } G3.cgN = gN; }
+  if (G3.celeb) { G3.celeb.t -= dt; if (G3.celeb.t <= 0) G3.celeb = null; }
   if (G3.jump > 0 || G3.jumpWas) { G3.jump = Math.max(0, (G3.jump || 0) - dt); const M4 = new THREE.Matrix4(); const C = G3.crowd; C.P.forEach(([x, y, z, a], i) => { const j = G3.jump > 0 ? Math.abs(Math.sin(G3.jump * 9 + a * 6)) * 0.35 : 0; M4.makeTranslation(x, y + 0.25 + j, z); C.bodies.setMatrixAt(i, M4); M4.makeTranslation(x, y + 0.62 + j, z); C.heads.setMatrixAt(i, M4); }); C.bodies.instanceMatrix.needsUpdate = true; C.heads.instanceMatrix.needsUpdate = true; G3.jumpWas = G3.jump > 0; }
   // câmara
-  const mode = camMode(); let pos, look; const fx = b.x;
-  if (mode === 'alto') { const cx = clamp(20 + (fx - 20) * 0.3, 17, 23); pos = g3P(cx, -13, 18); look = g3P(cx, 10.4, 0); }
+  let mode = camMode(); let pos, look; const fx = b.x;
+  if (G3.celeb && G3.celeb.sc && mode !== '2d') { const sr = [...G3.rigs.entries()].find(([k]) => k.startsWith((G3.celeb.sc.id || G3.celeb.sc.num) + '_')); if (sr) { const P0 = sr[1].root.position; pos = new THREE.Vector3(P0.x - 1.5, 2.6, P0.z + 5.2); look = new THREE.Vector3(P0.x, 1.1, P0.z); mode = 'celeb'; } }
+  if (mode === 'celeb') { /* câmara do festejo já definida */ }
+  else if (mode === 'alto') { const cx = clamp(20 + (fx - 20) * 0.3, 17, 23); pos = g3P(cx, -13, 18); look = g3P(cx, 10.4, 0); }
   else if (mode === 'perto') { const cx = clamp(fx, 6, 34); pos = g3P(cx - 1.5, -6.5, 4.6); look = g3P(cx, clamp(b.y, 5, 15), 0.4); }
   else if (mode === 'baliza') { const left = fx < 20; pos = g3P(left ? -5.5 : 45.5, 10 + (b.y - 10) * 0.25, 4.2); look = g3P(left ? Math.max(fx, 6) : Math.min(fx, 34), 10 + (b.y - 10) * 0.6, 0.4); }
   else { const cx = clamp(fx, 12, 28); pos = g3P(cx - 2, -15, 12.5); look = g3P(cx, 9.4, 0); }
-  if (!G3.cpos || G3.cmode !== mode) { G3.cpos = pos.clone(); G3.clook = look.clone(); G3.cmode = mode; } else { const fk = mode === 'perto' || mode === 'baliza' ? 4 : 2.2; G3.cpos.lerp(pos, Math.min(1, dt * fk)); G3.clook.lerp(look, Math.min(1, dt * fk * 1.4)); }
-  G3.cam.position.copy(G3.cpos); G3.cam.lookAt(G3.clook); G3.cam.fov = mode === 'alto' ? 34 : mode === 'perto' ? 38 : mode === 'baliza' ? 46 : 33; G3.cam.updateProjectionMatrix();
-  G3.r.render(G3.scene, G3.cam);
+  if (!G3.cpos || G3.cmode !== mode) { G3.cpos = pos.clone(); G3.clook = look.clone(); G3.cmode = mode; } else { const fk = mode === 'perto' || mode === 'baliza' || mode === 'celeb' ? 4 : 2.2; G3.cpos.lerp(pos, Math.min(1, dt * fk)); G3.clook.lerp(look, Math.min(1, dt * fk * 1.4)); }
+  G3.cam.position.copy(G3.cpos); G3.cam.lookAt(G3.clook); G3.cam.fov = mode === 'celeb' ? 30 : mode === 'alto' ? 34 : mode === 'perto' ? 38 : mode === 'baliza' ? 46 : 33; G3.cam.updateProjectionMatrix();
+  const q = S.gq || 'alta'; const r3 = G3.r;
+  if (G3.sun && G3.sun.castShadow !== (q !== 'baixa')) { G3.sun.castShadow = q !== 'baixa'; }
+  if (q === 'alta') {
+    // reflexo do piso envernizado: desenha o pavilhão espelhado por baixo e depois o piso semitransparente por cima
+    r3.autoClear = false; r3.clear(); G3.scene.scale.y = -1; for (const o of G3.hideRefl) o.visible = false; G3.scene.updateMatrixWorld(true);
+    const fogN = G3.scene.fog; r3.render(G3.scene, G3.cam);
+    G3.scene.scale.y = 1; for (const o of G3.hideRefl) o.visible = true; G3.scene.updateMatrixWorld(true);
+    G3.floorM.transparent = true; G3.floorM.opacity = S.piso === 'madeira' || !S.piso ? 0.86 : 0.9; r3.clearDepth(); r3.render(G3.scene, G3.cam); r3.autoClear = true;
+  } else { if (G3.floorM.transparent) { G3.floorM.transparent = false; G3.floorM.opacity = 1; G3.floorM.needsUpdate = true; } r3.render(G3.scene, G3.cam); }
   // camada 2D por cima: etiquetas, placar, radar
   const ctx = cv.getContext('2d'); const W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
   const proj = (v) => { const p = v.clone().project(G3.cam); return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * H, p.z]; };
@@ -3717,7 +3821,7 @@ sizeCanvas = function () { _sizeM3(); if (camMode() === '2d') { if (G3 && G3.r) 
 const _renderMatchG3 = renderMatch;
 renderMatch = function () {
   _renderMatchG3(); const cs = document.querySelector('.camsel'); if (cs && !cs.querySelector('[data-cam=baliza]')) { cs.querySelector('[data-cam="2d"]').insertAdjacentHTML('beforebegin', `<button class="btn ${camMode() === 'baliza' ? 'on' : ''}" data-cam="baliza">🥅 Baliza</button>`); cs.querySelector('[data-cam=baliza]').onclick = (e) => { S.cam3 = 'baliza'; document.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('on', x === e.currentTarget)); sizeCanvas(); }; }
-  if (cs && !cs.querySelector('#bPiso')) { cs.insertAdjacentHTML('beforeend', `<button class="btn" id="bPiso" title="Tipo de piso do ringue">🎨 Piso: ${PISO_N[S.piso || 'madeira']}</button><button class="btn ${S.anal ? 'on' : ''}" id="bAnal" title="Linhas de passe, marcações, apoios e largura">📐 Análise</button>`); $('#bPiso').onclick = () => { const o = ['madeira', 'cinza', 'claro']; S.piso = o[(o.indexOf(S.piso || 'madeira') + 1) % 3]; $('#bPiso').textContent = '🎨 Piso: ' + PISO_N[S.piso]; if (G3) G3.key = null; }; $('#bAnal').onclick = (e) => { S.anal = !S.anal; e.currentTarget.classList.toggle('on', !!S.anal); }; }
+  if (cs && !cs.querySelector('#bPiso')) { cs.insertAdjacentHTML('beforeend', `<button class="btn" id="bPiso" title="Tipo de piso do ringue">🎨 Piso: ${PISO_N[S.piso || 'madeira']}</button><button class="btn" id="bGq" title="Qualidade gráfica (baixa em aparelhos mais lentos)">⚙️ Gráficos: ${{ alta: 'alta', media: 'média', baixa: 'baixa' }[S.gq || 'alta']}</button><button class="btn ${S.anal ? 'on' : ''}" id="bAnal" title="Linhas de passe, marcações, apoios e largura">📐 Análise</button>`); $('#bPiso').onclick = () => { const o = ['madeira', 'cinza', 'claro']; S.piso = o[(o.indexOf(S.piso || 'madeira') + 1) % 3]; $('#bPiso').textContent = '🎨 Piso: ' + PISO_N[S.piso]; if (G3) G3.key = null; }; $('#bGq').onclick = () => { const o = ['alta', 'media', 'baixa']; S.gq = o[(o.indexOf(S.gq || 'alta') + 1) % 3]; $('#bGq').textContent = '⚙️ Gráficos: ' + { alta: 'alta', media: 'média', baixa: 'baixa' }[S.gq]; }; $('#bAnal').onclick = (e) => { S.anal = !S.anal; e.currentTarget.classList.toggle('on', !!S.anal); }; }
   if (G3) G3.lastW = null; window.addEventListener('resize', () => { if (G3) G3.lastW = null; });
 };
 // ===== Ringue Manager — lógica de carreira + interface =====
