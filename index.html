@@ -364,6 +364,30 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 .cmv{font-weight:800;font-size:15px;white-space:nowrap}.cmv small{font-weight:400;color:#8b98ad;font-size:11px;margin-left:2px}
 .cmslot{margin-top:8px}.cmd{padding:6px 0}.cmd b{font-size:14px}
 .cmsup{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.cms{display:flex;flex-direction:column;gap:5px;padding:12px!important;margin:0!important}.cms em{font-style:normal;color:#e3b341;font-size:12px}.cms small{color:#8b98ad;font-size:11.5px}
+/* imersão (FM27) */
+.proc{position:fixed;inset:0;z-index:300;background:rgba(6,9,14,.82);backdrop-filter:blur(6px);display:grid;place-items:center;transition:opacity .25s}.proc.out{opacity:0}
+.proc .pbox{min-width:300px;text-align:center;padding:28px 36px;border:1px solid #2a3442;border-radius:14px;background:#0f151e}
+.proc h2{margin:4px 0 14px;font-size:30px;letter-spacing:.5px}.proc small{color:#8b98a9}.proc p{color:#8b98a9;font-size:12px;margin:8px 0 0}
+.proc .pnx{display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:14px}.proc .pnx span{display:flex;flex-direction:column;text-align:left}.proc .pnx em{font-style:normal;color:#d29922;font-size:12px}
+.proc .pbar{height:4px;background:#1c2532;border-radius:3px;overflow:hidden}.proc .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8102e,#e8b44a);animation:pbar .65s linear forwards}@keyframes pbar{to{width:100%}}
+.contbtn.must{background:linear-gradient(90deg,#b4232f,#d4394a)!important;animation:mpulse 1.6s infinite}@keyframes mpulse{50%{filter:brightness(1.2)}}
+.talkop,.press .pq{display:grid;gap:8px;margin-top:12px}.talkop .btn,.press .pq .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px;height:auto}.talkop span,.press .pq span{font-size:12px;color:#9fb0c3}
+.mflt{margin-bottom:8px;display:flex;flex-wrap:wrap}.mi.task{border-left:3px solid #d4394a}.mustr{background:#3a1218;color:#ff8a96;padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:10px;font-weight:600}
+.relinfo{margin-top:16px;border-top:1px solid #222c39;padding-top:10px}.relinfo h4{margin:0 0 8px;font-size:12px;color:#8b98a9;font-weight:600}.rgrid{display:flex;gap:10px;flex-wrap:wrap}.rcard{display:flex;gap:10px;align-items:center;background:#131b26;border:1px solid #243040;border-radius:10px;padding:8px 12px;min-width:220px}.rcard div{display:flex;flex-direction:column}.rcard small{color:#8b98a9;font-size:11px}
+.sqcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}.sqcards .card{margin:0}.dynv{display:flex;align-items:baseline;gap:8px}.dynv b{font-size:34px;color:var(--c)}.dynv span{color:var(--c);font-weight:600}
+.hier{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:10px;background:#1c2532;color:#9fb0c3}.hier.l{background:#e8b44a;color:#1a1200}.hier.m{background:#3a4a60;color:#e6edf5}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.ccard{display:flex;flex-direction:column;gap:4px;background:#131b26;border:1px solid #243040;border-radius:10px;padding:12px}.ccard span{font-size:12px;color:#9fb0c3}.ccard .cst{font-weight:600;font-size:13px}.ccard .cst.pos{color:#3fb950}.ccard .cst.neg{color:#f85149}.ccard .cst.muted{color:#8b98a9}.ccard.clk{cursor:pointer}.ccard.clk:hover{border-color:#3a4a60}
+/* dia de jogo (FM27) */
+.mday.bal{max-width:1100px}.balx{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px;margin-top:16px;text-align:left}.balx .bcol{background:#121a25;border:1px solid #243040;border-radius:10px;padding:12px}.balx h4{margin:0 0 8px;font-size:13px;color:#e8b44a}
+.bsheet{background:#f4f1e8;color:#1b1f27;border-radius:8px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.4)}.bhd{text-align:center;font-size:12px;border-bottom:1px solid #ccc;padding-bottom:6px;margin-bottom:8px}.bhd small{color:#555}.bteams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bteams>div>b{display:block;text-align:center;margin-bottom:4px}
+.fsheet{list-style:none;margin:0;padding:0;font-size:12px}.fsheet li{display:flex;gap:6px;align-items:center;padding:2px 0;border-bottom:1px dotted #ccc}.fsheet li span{width:20px;text-align:right;font-weight:700}.fsheet li em{margin-left:auto;font-style:normal;font-size:10px}.fsheet li.sub{color:#555}.fsub{font-size:11px;text-align:center;margin:6px 0 2px;color:#777}
+@media(max-width:800px){.balx{grid-template-columns:1fr}}
+.advtag{display:inline-block;align-self:flex-start;width:max-content;font-style:normal;font-size:10px;background:#c2185b;color:#fff;border-radius:10px;padding:1px 8px;margin-bottom:4px}
+.bodyl td{padding:3px 6px}.blang{font-size:11px;padding:2px 8px;border-radius:10px}.blang.g{background:#5c4a12;color:#ffd866}.blang.b{background:#2c2350;color:#c5b5ff}.blang.n{background:#1f2833;color:#8b98a9}.blang.y{background:#4a3410;color:#f0a24a}.blang.r{background:#4a1418;color:#ff8a96}
+.tick{margin:6px auto 0;max-width:760px;text-align:center;font-size:13px;padding:6px 14px;border-radius:8px;background:#1b2430;color:#dfe7f1;min-height:18px}.tick.sd{background:color-mix(in srgb,var(--tc) 55%,#0b1018);color:#fff!important;opacity:1}.tick.goal{font-weight:700;font-size:15px}.tick span{opacity:.7;margin-right:8px;font-size:11px}
+.hlff{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(10,14,21,.8);border:1px solid #3a4a60;color:#e8b44a;padding:3px 12px;border-radius:12px;font-size:12px;pointer-events:none}
+.pstrip{display:flex;gap:4px;overflow-x:auto;margin-top:8px;padding:6px;background:#0e141d;border:1px solid #1f2935;border-radius:10px}.psc{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px;border-radius:8px;background:#141c27;opacity:.75}.psc.on{opacity:1;background:#18222f}.psc small{color:#8b98a9;font-size:10px}.psc b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}.psc em{font-style:normal;font-weight:700;background:#26313f;border-radius:6px;padding:0 6px}.psc em.hi{background:#1e5a2c;color:#b6ffc6}.psc em.lo{background:#5a1e22;color:#ffc0c4}.psep{width:2px;background:#2a3442;margin:0 4px}
+.msgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rad{display:block;padding:8px;border:1px solid #243040;border-radius:8px;margin-bottom:6px;cursor:pointer}.rad small{display:block;color:#8b98a9;margin-left:22px}
 </style></head><body><div id="app"></div><script>
 void 0,
 /**
@@ -3081,6 +3105,210 @@ teamFor = function (club, tier, user) {
 };
 const _endSeasonCom = endSeason;
 endSeason = function () { if (S.com && S.com.club === S.clubId) comSeasonEnd(); _endSeasonCom(); };
+// =================== IMERSÃO (ideias tiradas do Football Manager 27) ===================
+// respostas obrigatórias, conversas individuais com promessas, conferências de imprensa,
+// ecrã de processamento do dia, filtros da caixa de entrada, dinâmica/hierarquia do plantel
+// e visão geral das competições com objetivos.
+
+// ---------- dinâmica do balneário ----------
+function imDyn() {
+  const ps = squad(me(), 'sen'); if (!ps.length) return 60;
+  const mor = ps.reduce((a, p) => a + (p.morale ?? 60), 0) / ps.length;
+  return Math.round(Math.max(5, Math.min(99, mor * 0.65 + (S.dyn ?? 60) * 0.35)));
+}
+function imDynAdj(v) { S.dyn = Math.max(0, Math.min(100, (S.dyn ?? 60) + v)); }
+function imLeaders() {
+  const ps = squad(me(), 'sen').filter((p) => !p.loanFrom);
+  const sc = (p) => p.age * 1.3 + ovr(p) * 0.7 + ((p.car && p.car.j) || 0) / 25 + (p.pos === 'GR' ? 3 : 0);
+  return ps.slice().sort((a, b) => sc(b) - sc(a)).slice(0, 6).map((p, i) => [p, i === 0 ? 'Líder da equipa' : i < 3 ? 'Muito influente' : 'Influente']);
+}
+function imWord(v) { return v >= 80 ? 'Excelente' : v >= 65 ? 'Boa' : v >= 50 ? 'Razoável' : v >= 35 ? 'Fraca' : 'Muito fraca'; }
+
+// ---------- conversas individuais (com promessas) ----------
+const TALK_OPTS = [
+  ['min', 'Prometer mais minutos', 'Vais ter oportunidades nas próximas semanas.'],
+  ['work', 'Pedir mais trabalho', 'Os minutos ganham-se no treino. Mostra-me isso.'],
+  ['calm', 'Tranquilizar', 'Conto contigo. A tua vez vai chegar.'],
+  ['dismiss', 'Encerrar a conversa', 'As escolhas são minhas e não vou mudá-las.'],
+];
+const PRESS_Q = [
+  ['Como avalia o momento da equipa?', [['conf', 'Estamos fortes e vamos lutar por tudo.'], ['caut', 'Há margem para crescer, jogo a jogo.'], ['eva', 'Prefiro não fazer balanços a meio do caminho.']]],
+  ['O próximo adversário é favorito?', [['conf', 'Jogamos para ganhar, seja contra quem for.'], ['caut', 'Respeitamos muito o adversário.'], ['eva', 'Isso fica para os jornalistas decidirem.']]],
+  ['Os adeptos podem esperar reforços?', [['conf', 'O plantel tem qualidade, mas estamos atentos.'], ['caut', 'Só se surgir uma boa oportunidade.'], ['eva', 'Não falo de mercado.']]],
+];
+function imTalk(m, k) {
+  const a = m.act; const p = P(a.pid); a.done = true; a.pick = k;
+  if (!p || p.club !== S.clubId) { save(); return; }
+  const pro = ((p.attrs && (p.attrs.men ?? p.attrs.ment)) ?? 60) >= 62 || Math.random() < 0.5;
+  let txt;
+  if (k === 'min') { p.morale = Math.min(99, (p.morale ?? 50) + 14); (S.prom = S.prom || []).push({ pid: p.id, s: S.season, until: S.week + 4, j0: p.st.j }); txt = 'Fico mais tranquilo, mister. Vou estar pronto.'; }
+  else if (k === 'work') { const d = pro ? 9 : -4; p.morale = Math.max(10, Math.min(99, (p.morale ?? 50) + d)); txt = pro ? 'Percebido. Vou trabalhar ainda mais.' : 'Já trabalho muito… esperava outra resposta.'; }
+  else if (k === 'calm') { p.morale = Math.min(99, (p.morale ?? 50) + 5); txt = 'Obrigado pela confiança.'; }
+  else { p.morale = Math.max(10, (p.morale ?? 50) - 10); imDynAdj(-3); txt = 'Está bem. Vou pensar no meu futuro.'; }
+  mail(p.name, 'Re: ' + m.subj, txt + `\n\n(Moral: ${Math.round(p.morale)})`); m.read = true; save();
+}
+function imPress(m) {
+  const ans = []; let i = 0;
+  const step = () => {
+    if (i >= PRESS_Q.length) {
+      const n = (t) => ans.filter((x) => x === t).length; const ps = squad(me(), 'sen');
+      const mo = n('conf') * 2 - n('eva'); for (const p of ps) p.morale = Math.max(10, Math.min(99, (p.morale ?? 60) + mo));
+      S.board.conf = Math.max(0, Math.min(100, S.board.conf + n('caut') * 0.7 + n('conf') * 0.5 - n('eva') * 0.8));
+      imDynAdj(n('conf') - n('eva')); m.act.done = true; m.read = true;
+      if (n('conf') >= 2) S.pressHot = { s: S.season, w: S.week };
+      news(S.coach + ' em conferência de imprensa: «' + PRESS_Q[0][1].find((o) => o[0] === ans[0])[1] + '»', 'info');
+      closeModal(); save(); render(); toast('Conferência terminada · moral do plantel ' + (mo >= 0 ? '+' : '') + mo); return;
+    }
+    const [q, opts] = PRESS_Q[i];
+    modal(`<div class="press"><div class="muted small">Conferência de imprensa · pergunta ${i + 1} de ${PRESS_Q.length}</div><h3>🎙 ${esc(q)}</h3><div class="pq">${opts.map((o, j) => `<button class="btn" data-pa="${j}"><b>${{ conf: 'Confiante', caut: 'Cauteloso', eva: 'Evasivo' }[o[0]]}</b><span>${esc(o[1])}</span></button>`).join('')}</div></div>`);
+    document.querySelectorAll('[data-pa]').forEach((b) => (b.onclick = () => { ans.push(opts[+b.dataset.pa][0]); i++; step(); }));
+  };
+  step();
+}
+// promessas cumpridas ou quebradas
+function imPromCheck() {
+  if (!S.prom || !S.prom.length) return;
+  S.prom = S.prom.filter((pr) => {
+    if (pr.s !== S.season) return false; if (S.week < pr.until) return true;
+    const p = P(pr.pid); if (!p || p.club !== S.clubId) return false;
+    if (p.st.j - pr.j0 >= 2) { p.morale = Math.min(99, (p.morale ?? 60) + 6); imDynAdj(2); mail(p.name, 'Obrigado, mister', 'Cumpriu o que me prometeu. Sinto-me parte importante da equipa.'); }
+    else { p.morale = Math.max(10, (p.morale ?? 60) - 18); imDynAdj(-6); mail(p.name, 'Promessa quebrada', `Prometeu-me mais minutos e joguei ${p.st.j - pr.j0} jogo(s) desde então. O balneário sabe disto.`); news('Mal-estar no balneário: ' + p.name + ' sente que uma promessa não foi cumprida.', 'loss'); }
+    return false;
+  });
+}
+
+// ---------- os e-mails de quinta passam a ser interativos ----------
+const _dailyMailI = dailyMail;
+dailyMail = function (d) {
+  _dailyMailI(d);
+  if (d !== 3 || !S.mail.length || S.mail[0].d !== 3 || !S.mail[0].fresh) return;
+  const m = S.mail[0];
+  if (m.subj === 'Pedido de conversa') { const p = squad(me(), 'sen').find((x) => x.name === m.from); if (p) m.act = { type: 'talk', pid: p.id, req: true }; }
+  else if (m.subj === 'Pedido de entrevista') { m.subj = 'Conferência de imprensa'; m.body += '\n\nResponde a três perguntas dos jornalistas. As respostas mexem com a moral do plantel e com a confiança da direção.'; m.act = { type: 'press', req: true }; }
+};
+const _mailActsI = mailActs;
+mailActs = function (m) {
+  if (m.act && !m.act.done && m.act.type === 'talk') return `<div class="talkop">${TALK_OPTS.map(([k, t, s]) => `<button class="btn" data-talk="${k}" data-mid="${m.id}"><b>${t}</b><span>«${s}»</span></button>`).join('')}</div>`;
+  if (m.act && !m.act.done && m.act.type === 'press') return `<div class="row end"><button class="btn pri" data-press="${m.id}">🎙 Ir à conferência</button></div>`;
+  if (m.act && m.act.done && m.act.type === 'talk') return `<p class="muted small">Resposta dada: ${(TALK_OPTS.find((o) => o[0] === m.act.pick) || ['', '—'])[1]}.</p>`;
+  return _mailActsI(m);
+};
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-talk],[data-press]'); if (!t) return;
+  const m = S.mail.find((x) => x.id === (t.dataset.mid || t.dataset.press)); if (!m || !m.act || m.act.done) return;
+  closeModal();
+  if (t.dataset.talk) { imTalk(m, t.dataset.talk); render(); toast('Conversa terminada'); }
+  else imPress(m);
+});
+
+// ---------- «Resposta necessária» no lugar de Continuar ----------
+function imNeeds() { return S.mail.find((m) => m.act && !m.act.done && (m.act.req || ['offer', 'job'].includes(m.act.type))); }
+const _contStateI = contState;
+contState = function () {
+  const st = _contStateI(); if (S.phase === 'pre') return st;
+  const m = imNeeds(); if (m) return { t: 'Resposta necessária', s: m.subj, k: 'reply', mid: m.id };
+  return st;
+};
+const _doContinueI = doContinue;
+doContinue = function () {
+  const st = contState();
+  if (st.k === 'reply') { const m = S.mail.find((x) => x.id === st.mid); if (m && m.act.type === 'press') return imPress(m); return openMail(st.mid); }
+  _doContinueI();
+};
+
+// ---------- ecrã de processamento do dia ----------
+const _advanceDayI = advanceDay;
+advanceDay = function () {
+  if (document.querySelector('.proc')) return;
+  const nd = (dayOf() + 1) % 7; const f = S.phase === 'season' && !S.done ? userFixture() : null;
+  const o = f ? C(f[0] === S.clubId ? f[1] : f[0]) : null; const md = mdIdx();
+  const dd = nd <= md ? md - nd : 7 - nd + md;
+  const el = document.createElement('div'); el.className = 'proc';
+  el.innerHTML = `<div class="pbox"><small>${S.season}/${String(S.season + 1).slice(2)} · ${nd === 0 ? 'Jornada ' + (S.week + 2) : 'Jornada ' + (S.week + 1)}</small><h2>${DIAS[nd]}</h2>
+   ${o ? `<div class="pnx">${badge(o, 34)}<span><b>${f[0] === S.clubId ? 'vs' : '@'} ${esc(o.name)}</b><em>${dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : 'daqui a ' + dd + ' dias'}</em></span></div>` : ''}
+   <div class="pbar"><i></i></div><p>A processar o dia…</p></div>`;
+  document.body.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); _advanceDayI(); setTimeout(() => el.remove(), 260); }, 650);
+};
+const _finishWeekI = finishWeek;
+finishWeek = function () { _finishWeekI(); imPromCheck(); };
+
+// ---------- caixa de entrada com filtros e informação relacionada ----------
+const _tabEmailI = tabEmail;
+tabEmail = function () {
+  const f = UI.mf || 'tudo';
+  const ok = (m) => f === 'tudo' || (f === 'novo' && m.fresh) || (f === 'tarefas' && m.act && !m.act.done) || (f === 'lidas' && !m.read);
+  const counts = { tudo: S.mail.length, novo: S.mail.filter((m) => m.fresh).length, tarefas: S.mail.filter((m) => m.act && !m.act.done).length, lidas: S.mail.filter((m) => !m.read).length };
+  _tabEmailI();
+  const list = document.querySelector('.mlist'); if (!list) return;
+  list.insertAdjacentHTML('afterbegin', `<div class="seg mflt">${[['tudo', 'Tudo'], ['novo', 'Novo'], ['tarefas', 'Tarefas'], ['lidas', 'Por ler']].map(([k, t]) => `<button data-mf="${k}" class="${f === k ? 'on' : ''}">${t}${k !== 'tudo' && counts[k] ? ' (' + counts[k] + ')' : ''}</button>`).join('')}</div>`);
+  list.querySelectorAll('[data-m]').forEach((b) => { const m = S.mail.find((x) => x.id === b.dataset.m); if (m && !ok(m)) b.remove(); else if (m && m.act && !m.act.done) b.classList.add('task'); });
+  list.querySelectorAll('[data-mf]').forEach((b) => (b.onclick = () => { UI.mf = b.dataset.mf; renderHub(); }));
+  const sel = UI.mailSel && S.mail.find((m) => m.id === UI.mailSel) || S.mail[0];
+  const rd = document.querySelector('.mread'); if (!sel || !rd) return;
+  const p = sel.act && sel.act.pid ? P(sel.act.pid) : squad(me(), 'sen').find((x) => x.name === sel.from);
+  const cl = sel.act && sel.act.club ? C(sel.act.club) : null;
+  if (sel.act && !sel.act.done) rd.insertAdjacentHTML('afterbegin', '<div class="mustr">⚠ Deve responder</div>');
+  if (p || cl) rd.insertAdjacentHTML('beforeend', `<div class="relinfo"><h4>Informação relacionada</h4><div class="rgrid">${p ? `<div class="rcard clk" data-p="${p.id}">${avatar(p, 44)}<div><b>${esc(p.name)}</b><small>${POS_PT[p.pos] || p.pos} · ${p.age} anos · ${esc(C(p.club) ? C(p.club).short : '')}</small><small>Geral ${ovr(p)} · Moral ${Math.round(p.morale ?? 60)} · ${p.st.j} jogos</small></div></div>` : ''}${cl ? `<div class="rcard clkc" data-club="${cl.id}">${badge(cl, 40)}<div><b>${esc(cl.name)}</b><small>${esc(LEAGUES_DEF[cl.lg] ? LEAGUES_DEF[cl.lg].name : '')}</small><small>Força do plantel ${strength(cl)}</small></div></div>` : ''}</div></div>`);
+  if (p && typeof bindPlayerRows === 'function') bindPlayerRows(rd);
+};
+
+// ---------- plantel: dinâmica, hierarquia e departamento médico ----------
+const _tabPlantelI = tabPlantel;
+tabPlantel = function () {
+  _tabPlantelI();
+  if ((UI.tier || 'sen') !== 'sen') return;
+  const ps = squad(me(), 'sen'); const dy = imDyn(); const L = imLeaders(); const inj = ps.filter((p) => p.inj);
+  const happy = ps.filter((p) => (p.morale ?? 60) >= 70).length, unh = ps.filter((p) => (p.morale ?? 60) < 45);
+  const col = dy >= 65 ? '#3fb950' : dy >= 45 ? '#d29922' : '#f85149';
+  $('#main').insertAdjacentHTML('afterbegin', `<div class="sqcards">
+   <div class="card"><h3>Dinâmica</h3><div class="dynv" style="--c:${col}"><b>${dy}</b><span>${imWord(dy)}</span></div><div class="meter"><i style="width:${dy}%;background:${col}"></i></div>
+    <p class="small">${happy ? happy + ' muito satisfeito' + (happy > 1 ? 's' : '') : 'Ninguém muito satisfeito'}${unh.length ? ` · <span class="warn">${unh.length} insatisfeito${unh.length > 1 ? 's' : ''}</span>: ${unh.slice(0, 3).map((p) => esc(sn(p))).join(', ')}` : ''}.</p><p class="muted small">Sobe com vitórias, promessas cumpridas e conferências confiantes; desce com promessas quebradas.</p></div>
+   <div class="card"><h3>Hierarquia</h3>${L.map(([p, r]) => `<div class="nx clk" data-p="${p.id}">${avatar(p, 26)}<b>${esc(p.name)}</b><span class="hier ${r === 'Líder da equipa' ? 'l' : r === 'Muito influente' ? 'm' : ''}">${r}</span></div>`).join('')}</div>
+   <div class="card"><h3>Departamento médico</h3>${inj.length ? inj.map((p) => `<div class="nx clk" data-p="${p.id}">${avatar(p, 26)}<b>${esc(p.name)}</b><span class="muted small">${esc(p.injT || 'lesão')} · ${p.inj} sem.</span></div>`).join('') : '<p class="muted">Sem lesionados.</p>'}
+    ${ps.filter((p) => !p.inj && (acwr(p) ?? 0) > 1.3).map((p) => `<div class="nx"><span class="warn">⚠</span><b>${esc(p.name)}</b><span class="muted small">risco de lesão (carga)</span></div>`).join('')}</div></div>`);
+  bindPlayerRows($('#main'));
+};
+
+// ---------- competições: visão geral com objetivos ----------
+function imCupState() {
+  const K = S.cup; if (!K || K.s !== S.season) return ['A sorteio', 'muted'];
+  let st = ['Ainda não entrou', 'muted'];
+  for (const r of K.rounds) for (const f of r.fx) if (f.h === S.clubId || f.a === S.clubId) {
+    if (f.gh == null) st = ['Próximo: ' + r.label.replace(/ \(.*\)$/, '') + ' vs ' + C(f.h === S.clubId ? f.a : f.h).short, ''];
+    else if (winOf(f) !== S.clubId) st = ['Eliminado — ' + r.label.replace(/ \(.*\)$/, ''), 'neg'];
+    else st = ['Passou: ' + r.label.replace(/ \(.*\)$/, ''), 'pos'];
+  }
+  if (K.done && (S.cupHist || []).slice(-1)[0] && S.cupHist.slice(-1)[0].id === S.clubId) st = ['🏆 Vencedor', 'pos'];
+  return st;
+}
+function tabGeral() {
+  const B = S.board; const pos = posOf(myLg(), S.clubId); const lgN = LEAGUES_DEF[myLg()].name;
+  const inT = pos && pos <= B.target; const strongRank = B.rank;
+  const cupObj = strongRank <= 2 ? 'Chegar à final' : strongRank <= 6 && LF[myLg()] >= 1 ? 'Chegar aos quartos de final' : 'Passar duas eliminatórias';
+  const [cs, cc] = imCupState();
+  const rows = [[lgN, 'Objetivo: ' + B.txt, S.phase === 'pre' ? 'A época ainda não começou' : pos + '.º lugar', S.phase === 'pre' ? 'muted' : inT ? 'pos' : 'neg', 'class']];
+  if (myLg() === 'P') rows.push(['Play-off Placard', B.target <= 8 ? 'Objetivo: ' + (B.target === 1 ? 'ser campeão' : B.target <= 3 ? 'meias-finais' : 'apurar para o top 8') : 'Sem objetivo', S.po ? (S.po.done ? 'Concluído' : 'A decorrer') : pos && pos <= 8 ? 'Em lugar de apuramento' : 'Fora do top 8', pos && pos <= 8 ? 'pos' : 'muted', 'playoff']);
+  if (!/ B$/.test(me().name)) rows.push(['Taça de Portugal', 'Objetivo: ' + cupObj.toLowerCase(), cs, cc, 'taca']);
+  if (S.sup && (S.sup.h === S.clubId || S.sup.a === S.clubId)) rows.push(['Supertaça', 'Objetivo: vencer', S.sup.gh == null ? 'Por jogar' : winOf(S.sup) === S.clubId ? '🏆 Vencedor' : 'Perdida', S.sup.gh == null ? '' : winOf(S.sup) === S.clubId ? 'pos' : 'neg', 'sup']);
+  if (S.eu) for (const comp of [S.eu.cl, S.eu.cup]) if (comp && JSON.stringify(comp).includes('"' + S.clubId + '"')) rows.push([comp.name, 'Objetivo: ultrapassar a fase de grupos', typeof euPending === 'function' && euPending() ? 'Em competição' : 'Ver Internacional', '', null]);
+  $('#main').innerHTML = `<div class="card"><h3>Visão geral da época ${S.season}/${String(S.season + 1).slice(2)}</h3><p class="muted small">As expectativas da direção para cada competição. A confiança da direção (${Math.round(B.conf)}%) depende sobretudo do campeonato.</p>
+   <div class="cgrid">${rows.map(([n, o, s, c, k]) => `<div class="ccard ${k ? 'clk' : ''}" ${k ? `data-sub="${k}"` : ''}><b>${esc(n)}</b><span>${esc(o)}</span><div class="cst ${c}">${esc(s)}</div></div>`).join('')}</div></div>`;
+  document.querySelectorAll('[data-sub]').forEach((b) => (b.onclick = () => { UI.subT = b.dataset.sub; renderHub(); }));
+}
+tabCompeticao = function () { wrapSub([['geral', 'Visão geral'], ['class', 'Tabela'], ['playoff', 'Play-off'], ['taca', 'Taça de Portugal'], ['sup', 'Supertaça'], ['stats', 'Estatísticas'], ['mov', 'Transferências']], 'subT', 'geral', { geral: tabGeral, taca: tabTaca, playoff: tabPlayoff, sup: tabSup, class: tabClass, stats: tabStats, mov: tabMoves }); };
+
+// ---------- painel: dinâmica e tarefas pendentes ----------
+const _renderHubI = renderHub;
+renderHub = function () {
+  _renderHubI();
+  const bc = $('#bCont'); if (bc && imNeeds() && S.phase !== 'pre') bc.classList.add('must');
+  if ((UI.tab || 'inicio') !== 'inicio' || S.phase === 'pre') return;
+  const col = document.querySelector('#main > .grid2 > div:last-child'); if (!col) return;
+  const dy = imDyn(); const T = S.mail.filter((m) => m.act && !m.act.done);
+  col.insertAdjacentHTML('beforeend', `<div class="card wdg"><h3>Balneário</h3><div class="kpis"><div><b>${dy}</b><span>dinâmica · ${imWord(dy).toLowerCase()}</span></div><div><b>${(S.prom || []).length}</b><span>promessas ativas</span></div><div><b class="${T.length ? 'warn' : ''}">${T.length}</b><span>tarefas</span></div></div>${T.slice(0, 3).map((m) => `<button class="ibx act" data-om="${m.id}"><span><b>${esc(m.from)}</b></span><span>${esc(m.subj)}</span></button>`).join('')}</div>`);
+  col.querySelectorAll('[data-om]').forEach((b) => (b.onclick = () => { const m = S.mail.find((x) => x.id === b.dataset.om); if (m && m.act && m.act.type === 'press' && !m.act.done) imPress(m); else openMail(b.dataset.om); }));
+};
 // =================== AVATAR DO TREINADOR (v2, mais detalhado) ===================
 const CAV = {
   skin: ['#f8dcc4', '#f1c7a5', '#e6b48c', '#d9a07a', '#c68b59', '#a86b3c', '#7a4a2a', '#563322'],
@@ -3823,6 +4051,138 @@ renderMatch = function () {
   _renderMatchG3(); const cs = document.querySelector('.camsel'); if (cs && !cs.querySelector('[data-cam=baliza]')) { cs.querySelector('[data-cam="2d"]').insertAdjacentHTML('beforebegin', `<button class="btn ${camMode() === 'baliza' ? 'on' : ''}" data-cam="baliza">🥅 Baliza</button>`); cs.querySelector('[data-cam=baliza]').onclick = (e) => { S.cam3 = 'baliza'; document.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('on', x === e.currentTarget)); sizeCanvas(); }; }
   if (cs && !cs.querySelector('#bPiso')) { cs.insertAdjacentHTML('beforeend', `<button class="btn" id="bPiso" title="Tipo de piso do ringue">🎨 Piso: ${PISO_N[S.piso || 'madeira']}</button><button class="btn" id="bGq" title="Qualidade gráfica (baixa em aparelhos mais lentos)">⚙️ Gráficos: ${{ alta: 'alta', media: 'média', baixa: 'baixa' }[S.gq || 'alta']}</button><button class="btn ${S.anal ? 'on' : ''}" id="bAnal" title="Linhas de passe, marcações, apoios e largura">📐 Análise</button>`); $('#bPiso').onclick = () => { const o = ['madeira', 'cinza', 'claro']; S.piso = o[(o.indexOf(S.piso || 'madeira') + 1) % 3]; $('#bPiso').textContent = '🎨 Piso: ' + PISO_N[S.piso]; if (G3) G3.key = null; }; $('#bGq').onclick = () => { const o = ['alta', 'media', 'baixa']; S.gq = o[(o.indexOf(S.gq || 'alta') + 1) % 3]; $('#bGq').textContent = '⚙️ Gráficos: ' + { alta: 'alta', media: 'média', baixa: 'baixa' }[S.gq]; }; $('#bAnal').onclick = (e) => { S.anal = !S.anal; e.currentTarget.classList.toggle('on', !!S.anal); }; }
   if (G3) G3.lastW = null; window.addEventListener('resize', () => { if (G3) G3.lastW = null; });
+};
+// =================== DIA DE JOGO (inspirado no FM27) ===================
+// balneário com ficha de jogo, conselho do adjunto na palestra e reações individuais,
+// modos de destaques (jogo completo / resumo / lances decisivos), relato em faixa,
+// barra de jogadores com condição e nota ao vivo, repetições automáticas e definições do jogo.
+
+function msx() { return (S.msx = S.msx || { hl: 'completo', rep: true }); }
+const ARB_N = ['Rui Tavares', 'Nuno Pacheco', 'Hugo Matos', 'Paulo Cerqueira', 'Joel Barradas', 'Vítor Pimentel', 'Sérgio Lobato', 'Tiago Arruda', 'Ricardo Faia', 'Marco Valente', 'Luís Brandão', 'André Seixas'];
+function mdArb(H, A) { const h = hashS(H.id + A.id + S.season + '-' + S.week) >>> 0; return [ARB_N[h % ARB_N.length], ARB_N[(h >> 4) % ARB_N.length === h % ARB_N.length ? ((h >> 4) + 1) % ARB_N.length : (h >> 4) % ARB_N.length]]; }
+function mdSheet(club, user) {
+  let L; try { L = user ? myLineup() : pickLineup(club, 'sen'); } catch (e) { L = null; }
+  if (!L) return '';
+  const row = (id, sub) => { const p = P(id); return p ? `<li class="${sub ? 'sub' : ''}"><span>${p.num}</span>${esc(p.name)}<em class="pos ${p.pos}">${PS(p.pos)}</em></li>` : ''; };
+  return `<ul class="fsheet">${L.tit.map((id) => row(id)).join('')}</ul><div class="fsub">Suplentes</div><ul class="fsheet">${L.sup.map((id) => row(id, 1)).join('')}</ul>`;
+}
+// ---------- balneário antes do jogo ----------
+const _matchDayJ = matchDay;
+matchDay = function (kind) {
+  _matchDayJ(kind);
+  const box = document.querySelector('.mday'); if (!box) return;
+  let H, A;
+  try {
+    if (kind === 'lg') { const f = userFixture(); H = C(f[0]); A = C(f[1]); }
+    else if (kind === 'cup') { const E = cupPending(); H = C(E.f.h); A = C(E.f.a); }
+    else if (kind === 'sup') { H = C(S.sup.h); A = C(S.sup.a); }
+    else if (kind === 'po') { const E = poPending(); H = C(poHome(E.s)); A = C(poHome(E.s) === E.s.a ? E.s.b : E.s.a); }
+    else if (kind === 'eu') { const E = euPending(); H = C(E.f.h); A = C(E.f.a); }
+  } catch (e) { return; }
+  if (!H || !A || H.nt || A.nt) return;
+  const opp = H.id === S.clubId ? A : H; const mine = H.id === S.clubId ? H : A;
+  const [a1, a2] = mdArb(H, A); const pav = (S.com && S.com.naming && S.com.naming.kind === 'pav' && H.id === S.clubId) ? S.com.naming.name : 'Pavilhão do ' + H.short;
+  const tr = LF[opp.lg] != null && S.leagues[opp.lg] ? table(opp.lg).find((r) => r.id === opp.id) : null;
+  const key = squad(opp, 'sen').slice().sort((a, b) => ovr(b) - ovr(a)).slice(0, 2);
+  const diff = strength(mine) - strength(opp);
+  const adv = diff > 4 ? 'Somos favoritos: pressão alta e paciência no ataque organizado.' : diff < -4 ? 'Adversário mais forte: bloco médio, faltas controladas e transições rápidas.' : 'Jogo equilibrado: atenção às bolas paradas e ao 5x4 no fim.';
+  const hora = kind === 'lg' ? (mdIdx() === 5 ? 'Sábado, 18:00' : 'Domingo, 17:00') : 'Quarta-feira, 21:00';
+  box.classList.add('bal');
+  box.insertAdjacentHTML('beforeend', `<div class="balx">
+   <div class="bcol"><h4>Notícias do adversário</h4>${tr ? `<p>${esc(opp.short)} — ${posOf(opp.lg, opp.id) || '—'}.º lugar · forma ${formDots(tr.form)}</p><p class="small">${tr.gm} golos marcados, ${tr.gs} sofridos.</p>` : '<p class="small muted">Sem dados recentes.</p>'}${key.length ? `<p class="small">A vigiar: ${key.map((p) => `<b>${esc(p.name)}</b> (${ovr(p)})`).join(', ')}.</p>` : ''}</div>
+   <div class="bsheet"><div class="bhd">${esc(hora)} · ${esc(pav)}<br><small>Árbitros: ${esc(a1)} e ${esc(a2)}</small></div><div class="bteams"><div><b>${esc(H.short)}</b>${mdSheet(H, H.id === S.clubId)}</div><div><b>${esc(A.short)}</b>${mdSheet(A, A.id === S.clubId)}</div></div></div>
+   <div class="bcol"><h4>Conselho da equipa técnica</h4><p class="small">${esc(adv)}</p><p class="small muted">Dinâmica do balneário: ${typeof imDyn === 'function' ? imDyn() + ' (' + imWord(imDyn()).toLowerCase() + ')' : '—'}</p></div></div>`);
+};
+
+// ---------- aquecimento antes do jogo ao vivo ----------
+const _startMatchJ = startMatch;
+startMatch = function (live) {
+  if (!live) return _startMatchJ(live);
+  const el = document.createElement('div'); el.className = 'proc'; el.innerHTML = '<div class="pbox"><h2>As equipas estão a aquecer</h2><div class="pbar"><i></i></div><p>Por favor, aguarda…</p></div>';
+  document.body.appendChild(el); setTimeout(() => { el.remove(); _startMatchJ(live); }, 700);
+};
+
+// ---------- palestra: conselho do adjunto e linguagem corporal ----------
+const BODY = [['Motivado', 'g'], ['Pareceu agradado', 'g'], ['Ouviu atentamente', 'b'], ['Concentrado', 'b'], ['Não se notou reação', 'n'], ['Pareceu nervoso', 'y'], ['Pareceu desagradado', 'r']];
+talkReactions = function (boost) {
+  const T = myTeamM(); const ps = T.rink.map((e) => e.p).concat(T.bench || []);
+  const mood = boost >= 0.04 ? 'Entusiasmado' : boost >= 0.02 ? 'Concentrado' : boost > 0 ? 'Tranquilo' : boost === 0 ? 'Indiferente' : 'Tenso';
+  const pick = (p) => { const v = boost * 22 + ((p.morale ?? 60) - 60) / 25 + (Math.random() - 0.5) * 1.6; return v > 2.2 ? BODY[0] : v > 1.4 ? BODY[1] : v > 0.6 ? BODY[2] : v > 0.1 ? BODY[3] : v > -0.4 ? BODY[4] : v > -1 ? BODY[5] : BODY[6]; };
+  return `<p><b>Balneário: ${mood}</b></p><table class="tbl bodyl"><thead><tr><th>Jogador</th><th>Cond.</th><th>Moral</th><th>Linguagem corporal</th></tr></thead><tbody>${ps.map((p) => { const [t, c] = pick(p); return `<tr><td>${avatar(p, 22)} ${esc(sn(p))}</td><td>${condBar(p.cond ?? 100)}</td><td>${Math.round(p.morale ?? 60)}</td><td><span class="blang ${c}">${t}</span></td></tr>`; }).join('')}</tbody></table>`;
+};
+const _teamTalkJ = teamTalk;
+teamTalk = function (kind, done) {
+  _teamTalkJ(kind, done);
+  const m = MS.m; const diff = strength(C(MS.f[MS.side])) - strength(C(MS.f[1 - MS.side])); const d = m.score[MS.side] - m.score[1 - MS.side];
+  const rec = kind === 'pre' ? (diff > 3 ? 'Exigir concentração' : 'Motivar') : d > 0 ? (d <= 1 ? 'Avisar' : 'Elogiar') : d === 0 ? 'Acreditar' : 'Acalmar e corrigir';
+  document.querySelectorAll('.talk').forEach((b) => { const n = b.querySelector('b'); if (n && n.textContent === rec) b.insertAdjacentHTML('afterbegin', '<em class="advtag">👍 Conselho do adjunto</em>'); });
+};
+
+// ---------- nota ao vivo ----------
+function liveR(m, id) {
+  const s = m.ps && m.ps[id]; if (!s || s.sec < 60) return null;
+  const res = Math.sign(m.score[0] - m.score[1]); let r = 6.2 + (s.side === 0 ? res : -res) * 0.35;
+  if (s.p.pos === 'GR') r += s.sv * 0.1 - s.gc * 0.28 + (s.gc <= 2 ? 0.4 : 0);
+  else r += s.g * 0.9 + s.a * 0.5 + s.sh * 0.04 - (s.card === 'blue' ? 0.4 : s.card === 'red' ? 1.5 : 0);
+  return Math.max(3, Math.min(10, r));
+}
+function pStrip(m) {
+  const el = $('#pstrip'); if (!el) return; const T = m.T[MS.side];
+  const cell = (p, on) => { const f = Math.round(m.fit[p.id] ?? 100); const r = liveR(m, p.id); const fc = f >= 75 ? '#3fb950' : f >= 55 ? '#d29922' : '#f85149'; return `<div class="psc ${on ? 'on' : ''}"><small>${on ? PS(p.pos) : 'Sup'}</small>${avatar(p, 26)}<b>${esc(sn(p))}</b><span><i style="color:${fc}">♥</i> ${f}%</span><em class="${r == null ? '' : r >= 7 ? 'hi' : r < 6 ? 'lo' : ''}">${r == null ? '–' : r.toFixed(1)}</em></div>`; };
+  el.innerHTML = T.rink.map((e) => cell(e.p, 1)).join('') + '<div class="psep"></div>' + (T.bench || []).map((p) => cell(p, 0)).join('');
+}
+
+// ---------- relato em faixa ----------
+function tickUpd(m) {
+  const el = $('#tick'); if (!el || !m.ev.length) return; const e = m.ev[m.ev.length - 1];
+  if (el.dataset.n === String(m.ev.length)) return; el.dataset.n = m.ev.length;
+  const c = e.side >= 0 ? m.T[e.side].c1 : '#2b3646';
+  el.style.setProperty('--tc', c); el.className = 'tick ' + (e.type || '') + (e.side >= 0 ? ' sd' : '');
+  el.innerHTML = `<span>${e.m != null ? e.m + "'" : ''}</span>${esc(e.txt)}`;
+}
+
+// ---------- destaques: o jogo acelera fora dos lances de perigo ----------
+const HL = { completo: ['Jogo completo', 1, 1], resumo: ['Resumo', 4, 1], decisivos: ['Lances decisivos', 14, 1] };
+const _loopJ = loop;
+loop = function (t) {
+  if (!MS || !MS.m || !$('#cv')) return _loopJ(t);
+  const m = MS.m; const X = msx(); let mult = 1;
+  if (X.hl !== 'completo' && !MS.rp && !MS.paused && !m.finished) {
+    const bx = m.ball.x; const dang = bx < 12.5 || bx > 27.5 || !!m.banner || (MS.hlHold || 0) > 0;
+    mult = dang ? HL[X.hl][2] : HL[X.hl][1];
+    if (m.goals.length !== (MS.hlG || 0)) { MS.hlG = m.goals.length; MS.hlHold = 4; }
+    MS.hlHold = Math.max(0, (MS.hlHold || 0) - 0.016);
+  }
+  const sp = MS.speed; SPEEDS.dyn = SPEEDS[sp] * mult; MS.speed = 'dyn';
+  try { _loopJ(t); } finally { if (MS) MS.speed = sp; }
+  if (!MS || !MS.m) return;
+  const ff = $('#hlff'); if (ff) ff.classList.toggle('hide', mult <= 1);
+  tickUpd(m);
+  MS.psT = (MS.psT || 0) + 1; if (MS.psT > 30) { MS.psT = 0; pStrip(m); }
+  // repetição automática do golo
+  if (X.rep && MS.replays && MS.replays.length !== (MS.rpN || 0) && !MS.rp) { MS.rpN = MS.replays.length; const r = MS.replays[MS.replays.length - 1]; setTimeout(() => { if (MS && !MS.rp && !MS.m.finished) { MS.rp = { f: r.f, i: 0, was: MS.paused, label: r.label }; MS.paused = true; } }, 1300); }
+};
+
+// ---------- definições do jogo ----------
+function matchSettings() {
+  const X = msx();
+  modal(`<h2>Definições do jogo</h2><div class="msgrid"><div><h4>Melhores momentos</h4>${Object.entries(HL).map(([k, [n, f]]) => `<label class="rad"><input type="radio" name="hl" value="${k}" ${X.hl === k ? 'checked' : ''}> <b>${n}</b><small>${k === 'completo' ? 'Tudo à velocidade escolhida' : 'Fora dos lances de perigo o jogo corre ' + f + '× mais depressa'}</small></label>`).join('')}</div>
+   <div><h4>Repetições</h4><label class="rad"><input type="checkbox" id="msRep" ${X.rep ? 'checked' : ''}> <b>Mostrar repetições dos golos</b><small>Repetição automática logo a seguir a cada golo</small></label>
+   <h4>Câmara</h4><p class="small muted">Usa os botões de câmara (TV, Alto, Perto, Baliza, 2D) por cima do ringue.</p></div></div><div class="row end"><button class="btn pri" data-close>Fechar</button></div>`);
+  document.querySelectorAll('input[name=hl]').forEach((r) => (r.onchange = () => { X.hl = r.value; save(); const b = $('#bHL'); if (b) b.textContent = '⏩ ' + HL[X.hl][0]; }));
+  $('#msRep').onchange = (e) => { X.rep = e.target.checked; save(); };
+}
+const _renderMatchJ = renderMatch;
+renderMatch = function () {
+  _renderMatchJ();
+  const rb = document.querySelector('.rinkbox'); if (!rb) return;
+  const cv = $('#cv'); cv.insertAdjacentHTML('afterend', '<div id="hlff" class="hlff hide">⏩ Entre destaques</div>');
+  const ctrl = rb.querySelector('.ctrl'); if (ctrl) { ctrl.insertAdjacentHTML('beforebegin', '<div id="tick" class="tick"></div>'); ctrl.insertAdjacentHTML('beforeend', `<button class="btn" id="bHL" title="Melhores momentos">⏩ ${HL[msx().hl][0]}</button><button class="btn" id="bMS" title="Definições do jogo">⚙</button>`); }
+  rb.insertAdjacentHTML('beforeend', '<div id="pstrip" class="pstrip"></div>');
+  const cyc = ['completo', 'resumo', 'decisivos'];
+  $('#bHL').onclick = () => { const X = msx(); X.hl = cyc[(cyc.indexOf(X.hl) + 1) % 3]; save(); $('#bHL').textContent = '⏩ ' + HL[X.hl][0]; toast('Melhores momentos: ' + HL[X.hl][0]); };
+  $('#bMS').onclick = matchSettings;
+  MS.gN = MS.gN || 0; MS.rpN = (MS.replays || []).length; MS.hlG = MS.m.goals.length; pStrip(MS.m);
 };
 // ===== Ringue Manager — lógica de carreira + interface =====
 const KEY = 'ringue-manager-v1';
