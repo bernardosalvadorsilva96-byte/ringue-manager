@@ -3117,10 +3117,12 @@ endSeason = function () { if (S.com && S.com.club === S.clubId) comSeasonEnd(); 
 // assinados em Comercial; os outros clubes têm patrocinadores fictícios fixos.
 function clubSpons(name) {
   const c = Object.values(S.clubs).find((x) => x.name === name); if (!c) return null;
-  if (c.id === S.clubId && S.com && S.com.club === S.clubId) { const D = S.com.deals || {}; const o = {}; for (const [k] of COM_SLOTS) o[k] = D[k] ? D[k].brand : null; return o; }
+  if (c.id === S.clubId && S.com && S.com.club === S.clubId) { const D = S.com.deals || {}; const o = {}; for (const [k] of COM_SLOTS) o[k] = D[k] ? D[k].brand : null; o.sup = S.com.supplier ? S.com.supplier.n : null; return o; }
   const h = hashS(c.id) >>> 0; const L = COM_BRANDS.length; const pick = (i) => COM_BRANDS[(h + i * 7) % L];
-  const big = LF[c.lg] >= 1; return { principal: pick(0), manga: big ? pick(1) : null, calcoes: big || h % 3 === 0 ? pick(2) : null, piso: pick(3), tabelas: pick(4) };
+  const big = LF[c.lg] >= 1; return { sup: COM_SUP[(h >> 3) % COM_SUP.length].n, principal: pick(0), manga: big ? pick(1) : null, calcoes: big || h % 3 === 0 ? pick(2) : null, piso: pick(3), tabelas: pick(4) };
 }
+// marca do material pessoal de cada jogador (stick e patins), sempre a mesma para o mesmo atleta
+function gearBrand(seed, k) { let h = 7; for (const ch of String(seed) + k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COM_SUP[h % COM_SUP.length].n; }
 // =================== IMERSÃO (ideias tiradas do Football Manager 27) ===================
 // respostas obrigatórias, conversas individuais com promessas, conferências de imprensa,
 // ecrã de processamento do dia, filtros da caixa de entrada, dinâmica/hierarquia do plantel
@@ -3796,7 +3798,7 @@ function g3Build(m, cols) {
   { const nc = document.createElement('canvas'); nc.width = nc.height = 64; const ng = nc.getContext('2d'); ng.strokeStyle = 'rgba(30,30,30,.55)'; ng.lineWidth = 2; ng.strokeRect(0, 0, 64, 64); const nt = g3Tex(nc); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.repeat.set(70, 18);
     for (const sd of [0, 1]) { const net = new THREE.Mesh(new THREE.PlaneGeometry(24, 6), new THREE.MeshBasicMaterial({ map: nt, transparent: true, side: THREE.DoubleSide, depthWrite: false })); net.rotation.y = Math.PI / 2; net.position.set(sd ? 20.9 : -20.9, 4, -1); S3.add(net); } }
   // publicidade nas tabelas (lado do fundo e topos)
-  const CK = S.com && S.com.club === S.clubId && me().name === m.T[0].name ? S.com : null; const HSb = clubSpons(m.T[0].name) || {}; const spB = [HSb.tabelas, HSb.principal, HSb.tabelas, HSb.piso, HSb.manga, HSb.calcoes].filter(Boolean).map((b) => b.toUpperCase());
+  const CK = S.com && S.com.club === S.clubId && me().name === m.T[0].name ? S.com : null; const HSb = clubSpons(m.T[0].name) || {}; const spB = [HSb.tabelas, HSb.principal, HSb.sup, HSb.piso, HSb.manga, HSb.calcoes].filter(Boolean).map((b) => b.toUpperCase());
   G3.pavName = CK && CK.naming && CK.naming.kind === 'pavilhão' ? 'PAVILHÃO ' + CK.naming.brand.toUpperCase() : null;
   const ads = [[spB[0] || 'RINGUE MANAGER', '#0f2a4a', '#fff'], [spB[1] || 'HÓQUEI EM PATINS', home, '#fff'], [m.T[0].name.toUpperCase(), '#12304f', '#fff'], [spB[2] || 'ÉPOCA 2026/27', '#fff', '#0f2a4a'], [spB[3] || 'RINGUE MANAGER', home, '#fff'], [m.T[1].name.toUpperCase(), '#12304f', '#fff'], ['FAIR PLAY', '#fff', '#0f2a4a'], ['HÓQUEI EM PATINS', '#0f2a4a', '#fff']];
   ads.forEach(([t, b, f], i) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.68), new THREE.MeshStandardMaterial({ map: g3Tex(g3AdTex(t, b, f)), roughness: 0.6 })); p.position.copy(g3P(1.9 + i * 4.6 + 2.2, 19.985, 0.5)); S3.add(p); });
@@ -3837,8 +3839,8 @@ function g3Build(m, cols) {
 }
 
 // ---------- atleta articulado ----------
-function g3KitTex(kind, c1, c2, num, nm, sp) {
-  G3.kt = G3.kt || {}; const key = kind + c1 + c2 + (num || '') + (nm || '') + (sp || ''); if (G3.kt[key]) return G3.kt[key];
+function g3KitTex(kind, c1, c2, num, nm, sp, sup) {
+  G3.kt = G3.kt || {}; const key = kind + c1 + c2 + (num || '') + (nm || '') + (sp || '') + (sup || ''); if (G3.kt[key]) return G3.kt[key];
   const cv = document.createElement('canvas'); cv.width = kind === 'so' ? 64 : 512; cv.height = kind === 'so' ? 128 : 256; const g = cv.getContext('2d'); const W = cv.width, H = cv.height;
   const lite = colDist(c2, '#ffffff') < 60 && colDist(c1, '#ffffff') < 90; const acc = lite ? '#1f2937' : c2;
   g.fillStyle = c1; g.fillRect(0, 0, W, H);
@@ -3861,6 +3863,7 @@ function g3KitTex(kind, c1, c2, num, nm, sp) {
       // frente: número pequeno e emblema
       g.font = '800 24px Inter, Arial, sans-serif'; g.fillText(num, W * 0.205, H * 0.33);
       g.beginPath(); g.arc(W * 0.295, H * 0.3, 10, 0, 7); g.fill();
+      if (sup) { g.font = '700 13px Inter, Arial, sans-serif'; g.fillStyle = lite ? '#1f2937' : 'rgba(255,255,255,.9)'; g.fillText(sup.toUpperCase(), W * 0.25, H * 0.2); }
       if (sp) { const t = sp.toUpperCase(); let fs = 30; g.font = `800 ${fs}px Inter, Arial, sans-serif`; while (g.measureText(t).width > W * 0.2 && fs > 12) { fs--; g.font = `800 ${fs}px Inter, Arial, sans-serif`; } g.fillStyle = lite ? '#1f2937' : '#ffffff'; g.fillText(t, W * 0.25, H * 0.56); }
     }
     if (kind === 'sh' && num == null) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, H * 0.9, W, H * 0.1); if (sp) { g.textAlign = 'center'; g.fillStyle = '#ffffff'; let fs = 22; g.font = `700 ${fs}px Inter, Arial, sans-serif`; const t = sp.toUpperCase(); while (g.measureText(t).width > W * 0.14 && fs > 9) { fs--; g.font = `700 ${fs}px Inter, Arial, sans-serif`; } g.fillText(t, W * 0.34, H * 0.62); } }
@@ -3871,6 +3874,11 @@ function g3PatchTex(t, c1, c2) {
   G3.pt = G3.pt || {}; const k = t + c1; if (G3.pt[k]) return G3.pt[k]; const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const g = cv.getContext('2d');
   g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(4, 8, 120, 48); g.fillStyle = '#1f2937'; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 26; const T = t.toUpperCase(); g.font = `800 ${fs}px Inter, Arial, sans-serif`; while (g.measureText(T).width > 112 && fs > 9) { fs--; g.font = `800 ${fs}px Inter, Arial, sans-serif`; } g.fillText(T, 64, 33);
   const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return (G3.pt[k] = tx);
+}
+function g3BrandTex(t, fg) {
+  G3.bt = G3.bt || {}; const k = t + fg; if (G3.bt[k]) return G3.bt[k]; const cv = document.createElement('canvas'); cv.width = 256; cv.height = 48; const g = cv.getContext('2d');
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 40; const T = t.toUpperCase(); g.font = `italic 900 ${fs}px Inter, Arial, sans-serif`; while (g.measureText(T).width > 240 && fs > 12) { fs--; g.font = `italic 900 ${fs}px Inter, Arial, sans-serif`; } g.fillText(T, 128, 26);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return (G3.bt[k] = tx);
 }
 function g3BlobMat() {
   if (G3.blob) return G3.blob; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
@@ -3924,7 +3932,7 @@ function g3Rig(kind, c1, c2, skin, hc, bald, num, nm) {
   const root = new THREE.Group(), hips = new THREE.Group(); hips.position.y = gk ? 0.66 : 0.8; root.add(hips);
   const shorts = new THREE.Mesh(new THREE.LatheGeometry([[0.14, -0.1], [0.165, -0.06], [0.17, 0.03], [0.158, 0.11], [0.152, 0.14]].map(([r, y]) => new THREE.Vector2(r, y)), 24), ref ? shortsM : g3Mat('#ffffff', { roughness: 0.78, map: g3KitTex('sh', cvShade(c1, -0.45), c2, undefined, undefined, !gk && G3.spByC1 && G3.spByC1[c1] ? G3.spByC1[c1].calcoes : null) })); shorts.scale.x = 0.8; shorts.position.y = -0.02; G3._shM = shorts.material; shorts.castShadow = true; hips.add(shorts);
   const torso = new THREE.Group(); hips.add(torso);
-  const chest = new THREE.Mesh(new THREE.LatheGeometry([[0.0, 0.02], [0.155, 0.03], [0.16, 0.12], [0.175, 0.24], [0.2, 0.36], [0.215, 0.44], [0.2, 0.5], [0.14, 0.545], [0.07, 0.565], [0.0, 0.57]].map(([r, y]) => new THREE.Vector2(r, y)), 28), ref ? shirt : g3Mat('#ffffff', { roughness: 0.74, map: g3KitTex('sh', c1, c2, num, nm, !gk && G3.spByC1 && G3.spByC1[c1] ? G3.spByC1[c1].principal : null) })); chest.scale.x = 0.68; chest.castShadow = true; torso.add(chest);
+  const chest = new THREE.Mesh(new THREE.LatheGeometry([[0.0, 0.02], [0.155, 0.03], [0.16, 0.12], [0.175, 0.24], [0.2, 0.36], [0.215, 0.44], [0.2, 0.5], [0.14, 0.545], [0.07, 0.565], [0.0, 0.57]].map(([r, y]) => new THREE.Vector2(r, y)), 28), ref ? shirt : g3Mat('#ffffff', { roughness: 0.74, map: g3KitTex('sh', c1, c2, num, nm, !gk && G3.spByC1 && G3.spByC1[c1] ? G3.spByC1[c1].principal : null, !gk && G3.spByC1 && G3.spByC1[c1] ? G3.spByC1[c1].sup : null) })); chest.scale.x = 0.68; chest.castShadow = true; torso.add(chest);
   if (gk) { const pad = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.4), white); pad.position.set(0.06, 0.3, 0); pad.castShadow = true; torso.add(pad); }
   const neck = cap(0.05, 0.05, skinM); neck.position.y = 0.55; torso.add(neck);
   const head = new THREE.Group(); head.position.y = 0.665; head.scale.setScalar(0.86); torso.add(head);
@@ -3960,6 +3968,7 @@ function g3Rig(kind, c1, c2, skin, hc, bald, num, nm) {
     if (gk) { const lp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.2), white); lp.position.set(0.06, -0.12, 0); lp.castShadow = true; kn.add(lp); for (const yy of [-0.25, -0.1, 0.05]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.025, 0.205), g3Mat(c1)); st.position.set(0.06, yy, 0); kn.add(st); } }
     const ft = new THREE.Group(); ft.position.y = -0.36; kn.add(ft);
     const boot = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.15, 0.1), ref ? dark : white); boot.position.set(0.05, -0.02, 0); boot.castShadow = true; ft.add(boot);
+    if (!ref) { const kb = gearBrand((nm || '') + (num || kind), 'patins'); const bt = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshBasicMaterial({ map: g3BrandTex(kb, '#1f2937'), transparent: true, depthWrite: false })); bt.position.set(0.05, -0.02, s * 0.052); if (s < 0) bt.rotation.y = Math.PI; ft.add(bt); }
     const plate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.07), g3Mat('#6b7280', { metalness: 0.6, roughness: 0.3 })); plate.position.set(0.05, -0.105, 0); ft.add(plate);
     for (const wx of [-0.05, 0.02, 0.1, 0.17].map((v) => v - 0.03)) for (const wz of [-0.04, 0.04]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.022, 10), wheel); w.rotation.x = Math.PI / 2; w.position.set(wx, -0.135, wz); ft.add(w); }
     const stop = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.05, 8), red); stop.position.set(0.21, -0.1, 0); stop.rotation.z = 0.5; ft.add(stop);
@@ -3972,6 +3981,7 @@ function g3Rig(kind, c1, c2, skin, hc, bald, num, nm) {
     const L = gk ? 0.6 : 0.8; const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.12, 0), new THREE.Vector3(0.18, -L * 0.45, 0.02), new THREE.Vector3(0.36, -L * 0.92, 0.03), new THREE.Vector3(0.43, -L - 0.03, 0.02), new THREE.Vector3(0.53, -L - 0.03, -0.02)]);
     const sm = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.017, 6, false), g3Mat(gk ? '#3b2a1a' : '#5a3b1f', { roughness: 0.5 })); sm.castShadow = true; stick.add(sm);
     const tape = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve.points.slice(3)), 8, 0.02, 6, false), g3Mat('#1b1b1b')); stick.add(tape);
+    { const sb = gearBrand((nm || '') + (num || kind), 'stick'); const bm = new THREE.MeshBasicMaterial({ map: g3BrandTex(sb, '#ffffff'), transparent: true, depthWrite: false, side: THREE.DoubleSide }); const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.036), bm); pl.position.set(0.1, -0.15, 0.02); pl.rotation.z = -1.21; stick.add(pl); const pl2 = pl.clone(); pl2.position.z = -0.02; pl2.rotation.y = Math.PI; pl2.rotation.z = 1.21; stick.add(pl2); }
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.12, 8), white); grip.position.set(0.03, 0.06, 0); grip.rotation.z = 0.5; stick.add(grip);
   }
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
