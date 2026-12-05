@@ -346,6 +346,19 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 .cvtabs button{background:none;border:0;color:#8b98ad;font:inherit;font-weight:600;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent}
 .cvtabs button.on{color:#fff;border-bottom-color:#c8102e}
 .cvopts{min-height:330px}.cved{max-width:820px;width:min(820px,92vw)}.cvgrid{grid-template-columns:220px 1fr}
+.prwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.prmain{padding:12px!important}.prcv{border-radius:10px;overflow:hidden;line-height:0;margin:10px 0}
+.prtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prt{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#c7d0dd;font:inherit;font-size:11.5px;cursor:pointer}
+.prt span{font-size:18px;line-height:1}.prt.on{background:#c8102e;border-color:#c8102e;color:#fff}.prt:hover{border-color:rgba(255,255,255,.25)}
+.prsep{width:1px;height:38px;background:rgba(255,255,255,.12);margin:0 4px}
+.prsteps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.prdots{display:flex;gap:4px}
+.prdots button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:none;color:#c7d0dd;font:inherit;font-weight:700;cursor:pointer}.prdots button.on{background:#e3b341;border-color:#e3b341;color:#111}
+.prhelp{margin:8px 2px 0}.prside .card{margin-bottom:14px}.prside .fl{display:block;margin-bottom:10px}.prside textarea,.prside select,.prside input{width:100%}
+.prlib{display:flex;flex-direction:column;gap:6px}.prli{display:flex;align-items:stretch;border:1px solid rgba(255,255,255,.08);border-radius:9px;overflow:hidden}.prli.on{border-color:#e3b341}
+.prli>button:first-child{flex:1;text-align:left;background:none;border:0;color:inherit;padding:8px 10px;cursor:pointer;font:inherit}.prli b{display:block;font-size:13.5px}.prli small{color:#8b98ad;font-size:11.5px}
+.prli .x{background:none;border:0;color:#8b98ad;padding:0 12px;cursor:pointer}
+@media(max-width:1000px){.prwrap{grid-template-columns:1fr}.prt{min-width:54px;font-size:10.5px}}
 </style></head><body><div id="app"></div><script>
 // ===== Motor de jogo — hóquei em patins (ringue 40x20) =====
 const RK = { W: 40, H: 20, GL: 2.2, GW: 1.7, AD: 5.4, AW: 9 };
@@ -2463,7 +2476,7 @@ function ico(k, s = 18) { return `<svg class="ico" viewBox="0 0 24 24" width="${
 
 const NAV = [
   ['', [['inicio', 'Painel', 'home'], ['caixa', 'Caixa de entrada', 'mail'], ['calendario', 'Calendário', 'cal']]],
-  ['Equipa', [['plantel', 'Plantel', 'users'], ['tatica', 'Tática', 'tactic'], ['jogadas', 'Quadro de jogadas', 'board'], ['formacao', 'Formação', 'youth']]],
+  ['Equipa', [['plantel', 'Plantel', 'users'], ['tatica', 'Tática', 'tactic'], ['jogadas', 'Quadro de jogadas', 'board'], ['prancheta', 'Criar jogadas', 'edit'], ['formacao', 'Formação', 'youth']]],
   ['Treino', [['treino', 'Microciclo', 'whistle'], ['carga', 'Carga e lesões', 'pulse']]],
   ['Mercado', [['mercado', 'Transferências', 'swap']]],
   ['Competições', [['comp', 'Competições', 'trophy'], ['intl', 'Internacional', 'globe']]],
@@ -2471,7 +2484,7 @@ const NAV = [
   ['Jogo', [['editor', 'Editor de dados', 'edit'], ['opcoes', 'Opções', 'gear']]],
 ];
 const PAGE_T = Object.fromEntries(NAV.flatMap(([g, it]) => it.map(([k, t]) => [k, [t, g]])));
-function pageFns() { return { inicio: tabInicio, caixa: tabEmail, calendario: tabCal, plantel: tabPlantel, tatica: tabTatica, jogadas: tabJogadas, formacao: tabFormacao, treino: tabTreino, carga: tabCarga, mercado: tabMercado, comp: tabCompeticao, intl: tabIntl, financas: tabFinancas, direcao: tabDirecao, relatorios: tabRelatorios, carreira: tabCarreira, editor: tabEditor, opcoes: tabOpcoes }; }
+function pageFns() { return { inicio: tabInicio, caixa: tabEmail, calendario: tabCal, plantel: tabPlantel, tatica: tabTatica, jogadas: tabJogadas, prancheta: tabPrancheta, formacao: tabFormacao, treino: tabTreino, carga: tabCarga, mercado: tabMercado, comp: tabCompeticao, intl: tabIntl, financas: tabFinancas, direcao: tabDirecao, relatorios: tabRelatorios, carreira: tabCarreira, editor: tabEditor, opcoes: tabOpcoes }; }
 function legacyTab() {
   const t = UI.tab;
   if (t === 'equipa') UI.tab = UI.subE || 'plantel';
@@ -2823,6 +2836,131 @@ renderHub = function () {
 
 const _endPreseasonD = endPreseason;
 endPreseason = function () { _endPreseasonD(); S.day = 0; dailyMail(0); };
+// =================== PRANCHETA: O TREINADOR CRIA AS SUAS JOGADAS ===================
+// Campo do Efficiency Match, fichas arrastáveis (rato ou dedo), setas de passe, deslocação, condução, remate e bloqueio,
+// vários passos animados, notas e biblioteca guardada na carreira.
+const PR_CAT = ['Ataque organizado', 'Saída de pressão', 'Transição', 'Bola parada', 'Livre direto', 'Penálti', 'Superioridade (4x3)', 'Inferioridade (3x4)', 'Defesa', 'Treino / exercício'];
+const PR_TOOLS = [['move', '✋', 'Mover'], ['pass', '⤏', 'Passe'], ['run', '➝', 'Deslocação'], ['drib', '〰', 'Condução'], ['shot', '🎯', 'Remate'], ['block', '⊥', 'Bloqueio'], ['erase', '🧽', 'Apagar']];
+const PR_ARR = { pass: 'Passe', run: 'Deslocação', drib: 'Condução', shot: 'Remate', block: 'Bloqueio' };
+let UIP = null;
+function prNewDoc(def) {
+  const tok = [['a', 'GR', 3.4, 10], ['a', '1', 20.5, 5], ['a', '2', 20.5, 15], ['a', '3', 31, 3.5], ['a', '4', 31, 16.5]];
+  if (def !== false) tok.push(['d', 'GR', 36.6, 10], ['d', '', 33.2, 7.2], ['d', '', 33.2, 12.8], ['d', '', 27.5, 6.5], ['d', '', 27.5, 13.5]);
+  tok.push(['b', '', 21.2, 5.6]);
+  return { id: 'pl' + Date.now().toString(36), n: '', cat: PR_CAT[0], note: '', steps: [{ tok: tok.map(([t, n, x, y], i) => ({ id: 't' + i, t, n, x, y })), arr: [] }] };
+}
+function prState() {
+  S.boards = S.boards || [];
+  if (!UIP) UIP = { doc: prNewDoc(), step: 0, tool: 'move', sel: null, drag: null, draw: null, play: null, zones: false };
+  return UIP;
+}
+function prCols() { const c = me(); return { a: c.c1 || '#c8102e', a2: c.c2 || '#ffffff', d: colDist(c.c1 || '#c8102e', '#1d4ed8') < 120 ? '#f2f2f2' : '#1d4ed8' }; }
+function prArrow(ctx, A, X, Y, k, alpha) {
+  const x1 = X(A.x1), y1 = Y(A.y1), x2 = X(A.x2), y2 = Y(A.y2); const ang = Math.atan2(y2 - y1, x2 - x1); const len = Math.hypot(x2 - x1, y2 - y1); if (len < 4) return;
+  const col = { pass: '#ffffff', run: '#ffd54f', drib: '#7dd3fc', shot: '#ff5a36', block: '#c084fc' }[A.k];
+  ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 4; const lw = Math.max(2.5, k * (A.k === 'shot' ? 0.2 : 0.13)); ctx.lineWidth = lw;
+  const head = Math.max(10, k * 0.6); const ex = x2 - Math.cos(ang) * head * 0.7, ey = y2 - Math.sin(ang) * head * 0.7;
+  ctx.beginPath();
+  if (A.k === 'drib') { const n = Math.max(4, Math.round(len / (k * 0.9))); const px = -Math.sin(ang), py = Math.cos(ang); for (let i = 0; i <= n * 4; i++) { const t = i / (n * 4); const w = Math.sin(t * n * Math.PI * 2) * k * 0.28 * (t < 0.9 ? 1 : (1 - t) * 10); const x = x1 + (ex - x1) * t + px * w, y = y1 + (ey - y1) * t + py * w; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } }
+  else { if (A.k === 'pass') ctx.setLineDash([k * 0.45, k * 0.32]); ctx.moveTo(x1, y1); ctx.lineTo(A.k === 'block' ? x2 : ex, A.k === 'block' ? y2 : ey); }
+  ctx.stroke(); ctx.setLineDash([]);
+  if (A.k === 'shot') { ctx.lineWidth = lw * 0.4; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.stroke(); ctx.strokeStyle = col; }
+  if (A.k === 'block') { const px = -Math.sin(ang), py = Math.cos(ang), b = k * 0.65; ctx.lineWidth = lw * 1.3; ctx.beginPath(); ctx.moveTo(x2 + px * b, y2 + py * b); ctx.lineTo(x2 - px * b, y2 - py * b); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(ang - 0.42) * head, y2 - Math.sin(ang - 0.42) * head); ctx.lineTo(x2 - Math.cos(ang + 0.42) * head, y2 - Math.sin(ang + 0.42) * head); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function prDraw() {
+  const U = UIP; const cv = $('#prC'); if (!cv) return; const ctx = cv.getContext('2d'); const W = cv.width, H = cv.height; const k = W / (40 + 2 * EMM);
+  const X = (u) => (u + EMM) * k, Y = (v) => (v + EMM) * k; const C = prCols();
+  ctx.clearRect(0, 0, W, H); ctx.drawImage(emField(W, H, U.zones), 0, 0);
+  const st = U.doc.steps[U.step]; let toks = st.tok; let arrA = 1;
+  if (U.play) { const i = Math.floor(U.play.t), f = U.play.t - i; const a = U.doc.steps[i], b = U.doc.steps[Math.min(i + 1, U.doc.steps.length - 1)]; const e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+    toks = a.tok.map((t) => { const o = b.tok.find((x) => x.id === t.id) || t; return Object.assign({}, t, { x: t.x + (o.x - t.x) * e, y: t.y + (o.y - t.y) * e }); }); arrA = Math.max(0, 1 - f * 1.6); for (const A of a.arr) prArrow(ctx, A, X, Y, k, arrA); }
+  else { if (U.step > 0) { ctx.globalAlpha = 0.22; for (const t of U.doc.steps[U.step - 1].tok) if (t.t !== 'b') emToken(ctx, X(t.x), Y(t.y), k * 0.55, t.t === 'd' ? C.d : C.a, '', false); ctx.globalAlpha = 1; } for (const A of st.arr) prArrow(ctx, A, X, Y, k, A === U.selA ? 1 : 0.95); }
+  if (U.draw) prArrow(ctx, U.draw, X, Y, k, 0.85);
+  for (const t of toks.filter((x) => x.t !== 'b')) emToken(ctx, X(t.x), Y(t.y), k * 0.62, t.t === 'd' ? C.d : C.a, t.n, U.sel === t.id && !U.play);
+  for (const t of toks.filter((x) => x.t === 'b')) { emBall(ctx, X(t.x), Y(t.y), k * 0.3); if (U.sel === t.id && !U.play) { ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(t.x), Y(t.y), k * 0.5, 0, 7); ctx.stroke(); } }
+  const lbl = $('#prStepLbl'); if (lbl) lbl.textContent = U.play ? 'A animar…' : `Passo ${U.step + 1} de ${U.doc.steps.length}`;
+}
+function prXY(e) { const cv = $('#prC'); const r = cv.getBoundingClientRect(); const k = r.width / (40 + 2 * EMM); return [clamp((e.clientX - r.left) / k - EMM, -1, 41), clamp((e.clientY - r.top) / k - EMM, -1, 21)]; }
+function prHit(st, x, y) { let best = null, bd = 0.9; for (const t of st.tok) { const d = Math.hypot(t.x - x, t.y - y); const lim = t.t === 'b' ? 0.6 : 0.9; if (d < lim && d < bd + (t.t === 'b' ? 0.3 : 0)) { bd = d; best = t; } } return best; }
+function prHitArr(st, x, y) { for (const A of st.arr) { const dx = A.x2 - A.x1, dy = A.y2 - A.y1, L = dx * dx + dy * dy || 1; const t = clamp(((x - A.x1) * dx + (y - A.y1) * dy) / L, 0, 1); if (Math.hypot(A.x1 + dx * t - x, A.y1 + dy * t - y) < 0.6) return A; } return null; }
+function prNextStep() {
+  // cria o passo seguinte aplicando as setas: deslocações/conduções mexem a ficha, o passe e o remate mexem a bola
+  const U = UIP; const st = U.doc.steps[U.step]; const tok = st.tok.map((t) => Object.assign({}, t)); const ball = tok.find((t) => t.t === 'b');
+  for (const A of st.arr) {
+    const src = A.from && tok.find((t) => t.id === A.from);
+    if ((A.k === 'run' || A.k === 'drib' || A.k === 'block') && src && src.t !== 'b') { const dx = A.x2 - A.x1, dy = A.y2 - A.y1, d = Math.hypot(dx, dy) || 1; const back = A.k === 'block' ? 0.55 : 0; const hadBall = ball && Math.hypot(ball.x - src.x, ball.y - src.y) < 1.1; src.x = A.x2 - (dx / d) * back; src.y = A.y2 - (dy / d) * back; if (hadBall && A.k === 'drib') { ball.x = src.x + 0.55; ball.y = src.y + 0.45; } }
+    if ((A.k === 'pass' || A.k === 'shot') && ball) { const tgt = A.to && tok.find((t) => t.id === A.to); ball.x = tgt ? tgt.x + 0.5 : A.x2; ball.y = tgt ? tgt.y + 0.45 : A.y2; }
+  }
+  // um passe para um jogador que se desmarca acompanha-o
+  for (const A of st.arr) if (A.k === 'pass' && A.to && ball) { const tgt = tok.find((t) => t.id === A.to); if (tgt) { ball.x = tgt.x + 0.5; ball.y = tgt.y + 0.45; } }
+  U.doc.steps.splice(U.step + 1, 0, { tok, arr: [] }); U.step++; U.sel = null; U.selA = null;
+}
+function tabPrancheta() {
+  const U = prState(); const d = U.doc; const C = prCols();
+  const lib = S.boards.slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+  $('#main').innerHTML = `<div class="prwrap"><div class="prmain card">
+    <div class="prtools">${PR_TOOLS.map(([k, ic, n]) => `<button class="prt ${U.tool === k ? 'on' : ''}" data-tool="${k}" title="${n}"><span>${ic}</span>${n}</button>`).join('')}
+      <span class="prsep"></span><button class="prt" id="prAddA" title="Acrescentar atacante"><span style="color:${C.a}">●</span>Atacante</button><button class="prt" id="prAddD" title="Acrescentar defesa"><span style="color:${C.d}">●</span>Defesa</button><button class="prt" id="prAddB"><span>⚫</span>Bola</button></div>
+    <div class="prcv"><canvas id="prC"></canvas></div>
+    <div class="prsteps"><button class="btn small" id="prPrev">◀</button><span id="prStepLbl" class="muted small"></span><button class="btn small" id="prNext">▶</button>
+      <div class="prdots">${d.steps.map((_, i) => `<button class="${i === U.step ? 'on' : ''}" data-st="${i}">${i + 1}</button>`).join('')}</div>
+      <button class="btn small pri" id="prPlus" title="Cria o passo seguinte e aplica as setas deste passo">➕ Passo seguinte</button><button class="btn small" id="prDelS" ${d.steps.length < 2 ? 'disabled' : ''}>Apagar passo</button><button class="btn small" id="prAnim">▶ Animar jogada</button>
+      <label class="chk small"><input type="checkbox" id="prZ" ${U.zones ? 'checked' : ''}> Zonas</label></div>
+    <p class="muted small prhelp">${{ move: 'Arrasta as fichas e a bola. Toca numa ficha para lhe mudar o número.', erase: 'Toca numa ficha ou numa seta para a apagar.' }[U.tool] || `Arrasta a partir de um jogador (ou da bola) para desenhar: <b>${PR_ARR[U.tool]}</b>. Depois carrega em «Passo seguinte» e as fichas avançam sozinhas.`}</p></div>
+   <aside class="prside">
+    <div class="card"><h3>Jogada</h3><label class="fl">Nome<input id="prN" value="${esc(d.n)}" placeholder="ex.: Saída 2-2 com bloqueio ao pivô"></label>
+     <label class="fl">Tipo<select id="prCat">${PR_CAT.map((c) => `<option ${c === d.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+     <label class="fl">Notas para os atletas<textarea id="prNote" rows="4" placeholder="Pontos-chave, sinais, variantes…">${esc(d.note)}</textarea></label>
+     ${U.sel && d.steps[U.step].tok.find((t) => t.id === U.sel && t.t !== 'b') ? `<label class="fl">Número / nome da ficha selecionada<input id="prTokN" maxlength="3" value="${esc(d.steps[U.step].tok.find((t) => t.id === U.sel).n)}"></label><button class="btn small" id="prTokX">Remover ficha</button>` : ''}
+     <div class="row"><button class="btn pri" id="prSave">💾 Guardar</button><button class="btn" id="prNew">Nova</button><button class="btn" id="prNew2" title="Só com a tua equipa">Nova sem defesas</button></div>
+     <div class="row"><button class="btn small" id="prPng">🖼 Exportar imagem</button><button class="btn small" id="prDup">Duplicar</button></div>
+     <p class="muted small">Para a equipa executar uma jogada nos jogos simulados, usa Quadro de jogadas › «Jogadas da equipa no jogo».</p></div>
+    <div class="card"><h3>As minhas jogadas (${lib.length})</h3>${lib.length ? `<div class="prlib">${lib.map((p) => `<div class="prli ${p.id === d.id ? 'on' : ''}"><button data-open="${p.id}"><b>${esc(p.n || 'Sem nome')}</b><small>${esc(p.cat)} · ${p.steps.length} passo(s)</small></button><button class="x" data-delp="${p.id}" title="Apagar">✕</button></div>`).join('')}</div>` : '<p class="muted small">Ainda não guardaste jogadas.</p>'}</div>
+   </aside></div>`;
+  const cv = $('#prC'); const w = cv.parentElement.clientWidth; const dpr = window.devicePixelRatio || 1; const h = w * ((20 + 2 * EMM) / (40 + 2 * EMM)); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr; cv.style.touchAction = 'none';
+  prDraw();
+  const re = () => tabPrancheta(); const st = () => d.steps[U.step];
+  document.querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => { U.tool = b.dataset.tool; re(); }));
+  const add = (t, n) => { const s = st(); const id = 't' + Date.now().toString(36) + Math.floor(Math.random() * 99); const tok = { id, t, n, x: t === 'd' ? 30 : 14, y: 10 }; for (const S2 of d.steps.slice(U.step)) S2.tok.push(Object.assign({}, tok)); U.sel = id; U.tool = 'move'; re(); };
+  $('#prAddA').onclick = () => add('a', String(st().tok.filter((t) => t.t === 'a').length));
+  $('#prAddD').onclick = () => add('d', '');
+  $('#prAddB').onclick = () => { if (st().tok.some((t) => t.t === 'b')) return toast('Já há uma bola no quadro'); add('b', ''); };
+  $('#prPrev').onclick = () => { if (U.step > 0) { U.step--; U.sel = null; re(); } };
+  $('#prNext').onclick = () => { if (U.step < d.steps.length - 1) { U.step++; U.sel = null; re(); } };
+  document.querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { U.step = +b.dataset.st; U.sel = null; re(); }));
+  $('#prPlus').onclick = () => { prNextStep(); re(); };
+  $('#prDelS').onclick = () => { if (d.steps.length < 2) return; d.steps.splice(U.step, 1); U.step = Math.max(0, U.step - 1); re(); };
+  $('#prZ').onchange = (e) => { U.zones = e.target.checked; EMF = null; prDraw(); };
+  $('#prAnim').onclick = () => { if (d.steps.length < 2) return toast('Cria pelo menos 2 passos'); U.play = { t: 0, last: performance.now() }; const run = (ts) => { if (!U.play || !$('#prC')) return; U.play.t += (ts - U.play.last) / 1000 / 1.4; U.play.last = ts; if (U.play.t >= d.steps.length - 1) { U.play = null; U.step = d.steps.length - 1; re(); return; } prDraw(); requestAnimationFrame(run); }; requestAnimationFrame(run); };
+  $('#prN').oninput = (e) => (d.n = e.target.value); $('#prCat').onchange = (e) => (d.cat = e.target.value); $('#prNote').oninput = (e) => (d.note = e.target.value);
+  if ($('#prTokN')) { $('#prTokN').oninput = (e) => { for (const S2 of d.steps) { const t = S2.tok.find((x) => x.id === U.sel); if (t) t.n = e.target.value; } prDraw(); }; $('#prTokX').onclick = () => { for (const S2 of d.steps) { S2.tok = S2.tok.filter((x) => x.id !== U.sel); S2.arr = S2.arr.filter((a) => a.from !== U.sel && a.to !== U.sel); } U.sel = null; re(); }; }
+  $('#prSave').onclick = () => { if (!d.n.trim()) d.n = 'Jogada ' + (S.boards.length + 1); d.t = Date.now(); const i = S.boards.findIndex((p) => p.id === d.id); const copy = JSON.parse(JSON.stringify(d)); if (i >= 0) S.boards[i] = copy; else S.boards.push(copy); save(); toast('Jogada guardada'); re(); };
+  $('#prNew').onclick = () => { U.doc = prNewDoc(); U.step = 0; U.sel = null; re(); };
+  $('#prNew2').onclick = () => { U.doc = prNewDoc(false); U.step = 0; U.sel = null; re(); };
+  $('#prDup').onclick = () => { const c = JSON.parse(JSON.stringify(d)); c.id = 'pl' + Date.now().toString(36); c.n = (d.n || 'Jogada') + ' (cópia)'; U.doc = c; re(); };
+  $('#prPng').onclick = () => { const a = document.createElement('a'); a.download = (d.n || 'jogada').replace(/[^\wÀ-ú -]/g, '') + ' - passo ' + (U.step + 1) + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); };
+  document.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => { const p = S.boards.find((x) => x.id === b.dataset.open); if (p) { U.doc = JSON.parse(JSON.stringify(p)); U.step = 0; U.sel = null; re(); } }));
+  document.querySelectorAll('[data-delp]').forEach((b) => (b.onclick = () => confirmBox('Apagar esta jogada da biblioteca?', () => { S.boards = S.boards.filter((x) => x.id !== b.dataset.delp); save(); re(); })));
+  // ponteiro (rato e toque)
+  cv.onpointerdown = (e) => {
+    if (U.play) return; cv.setPointerCapture(e.pointerId); const [x, y] = prXY(e); const s = st(); const hit = prHit(s, x, y);
+    if (U.tool === 'move') { U.sel = hit ? hit.id : null; U.drag = hit ? { id: hit.id, dx: hit.x - x, dy: hit.y - y, moved: false } : null; prDraw(); return; }
+    if (U.tool === 'erase') { if (hit) { for (const S2 of d.steps.slice(U.step)) { S2.tok = S2.tok.filter((t) => t.id !== hit.id); } s.arr = s.arr.filter((a) => a.from !== hit.id && a.to !== hit.id); } else { const A = prHitArr(s, x, y); if (A) s.arr.splice(s.arr.indexOf(A), 1); } prDraw(); return; }
+    const from = hit || null; U.draw = { k: U.tool, x1: from ? from.x : x, y1: from ? from.y : y, x2: x, y2: y, from: from && from.t !== 'b' ? from.id : null, fromBall: from && from.t === 'b' };
+    if (!U.draw.from && !U.draw.fromBall && (U.tool === 'pass' || U.tool === 'shot')) { const b = s.tok.find((t) => t.t === 'b'); if (b) { U.draw.x1 = b.x; U.draw.y1 = b.y; } }
+  };
+  cv.onpointermove = (e) => { const [x, y] = prXY(e); if (U.drag) { const t = st().tok.find((q) => q.id === U.drag.id); if (t) { t.x = clamp(x + U.drag.dx, -0.5, 40.5); t.y = clamp(y + U.drag.dy, -0.5, 20.5); U.drag.moved = true; for (const A of st().arr) { if (A.from === t.id) { A.x1 = t.x; A.y1 = t.y; } if (A.to === t.id) { A.x2 = t.x; A.y2 = t.y; } } prDraw(); } } else if (U.draw) { U.draw.x2 = x; U.draw.y2 = y; prDraw(); } };
+  cv.onpointerup = (e) => {
+    if (U.drag) { const moved = U.drag.moved; U.drag = null; if (!moved) re(); return; }
+    if (U.draw) { const A = U.draw; U.draw = null; if (Math.hypot(A.x2 - A.x1, A.y2 - A.y1) < 0.8) { prDraw(); return; }
+      if (A.k === 'pass') { const tgt = prHit(st(), A.x2, A.y2); if (tgt && tgt.t !== 'b') { A.to = tgt.id; A.x2 = tgt.x; A.y2 = tgt.y; } }
+      if (A.k === 'shot') { const gx = A.x2 > 20 ? 37.2 : 2.8; if (Math.abs(A.x2 - gx) < 3 && Math.abs(A.y2 - 10) < 2.5) { A.x2 = gx; A.y2 = clamp(A.y2, 9.4, 10.6); } }
+      delete A.fromBall; st().arr.push(A); prDraw(); }
+  };
+}
 // =================== AVATAR DO TREINADOR (v2, mais detalhado) ===================
 const CAV = {
   skin: ['#f8dcc4', '#f1c7a5', '#e6b48c', '#d9a07a', '#c68b59', '#a86b3c', '#7a4a2a', '#563322'],
