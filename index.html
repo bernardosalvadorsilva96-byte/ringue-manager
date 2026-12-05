@@ -3543,20 +3543,20 @@ function g3Pose(R, dt, o) {
   const mv = Math.min(1, spd / 3.5); const amp = Math.min(0.5, spd * 0.11); R.ph += dt * (1.4 + spd * 1.25);
   const s = Math.sin(R.ph), c = Math.cos(R.ph);
   if (block) {
-    R.torso.rotation.z = -0.1; R.hips.position.y = 0.68; R.hips.rotation.y = 0;
+    R.torso.rotation.z = -0.28; R.head.rotation.z = 0.25; R.hips.position.y = 0.62; R.hips.rotation.y = 0;
     R.legs.forEach((L, i) => { const sg = i ? 1 : -1; L.hp.rotation.z = 0.45; L.hp.rotation.x = sg * 0.34; L.kn.rotation.z = -0.85; L.ft.rotation.z = 0.4; });
     const [A0, A1] = R.arms; A0.sh.rotation.set(0.25, 0, 0.35); A0.el.rotation.z = 1.1; A1.sh.rotation.set(-0.25, 0, 0.35); A1.el.rotation.z = 1.1;
     if (R.stick) R.stick.rotation.set(0, 0, -0.35); return;
   }
   // tronco: mais inclinado em velocidade, mais direito a patinar de costas
-  R.torso.rotation.z = -(gk ? 0.16 : back ? 0.12 : 0.24 + mv * 0.16);
-  R.hips.position.y = (gk ? 0.62 : back ? 0.72 : 0.77) - Math.abs(s) * 0.025 * mv;
+  R.torso.rotation.z = -(gk ? 0.3 : back ? 0.32 : 0.46 + mv * 0.2); R.head.rotation.z = gk ? 0.2 : back ? 0.22 : 0.36 + mv * 0.15;
+  R.hips.position.y = (gk ? 0.58 : back ? 0.66 : 0.68) - Math.abs(s) * 0.025 * mv;
   R.hips.rotation.y = s * 0.14 * mv;
   R.legs.forEach((L, i) => {
     const sg = i ? 1 : -1; const push = Math.max(0, sg * s); // perna em impulso vai para fora e para trás
-    if (gk) { L.hp.rotation.z = 0.5; L.hp.rotation.x = sg * 0.2; L.kn.rotation.z = -0.8; L.ft.rotation.z = 0.3; return; }
-    if (back) { L.hp.rotation.z = 0.42; L.hp.rotation.x = sg * (0.08 + push * 0.3 * mv); L.kn.rotation.z = -0.75 + push * 0.2; L.ft.rotation.z = 0.33; return; }
-    L.hp.rotation.z = 0.3 + sg * s * amp * 0.35 - push * 0.25 * mv; L.hp.rotation.x = sg * (0.05 + push * 0.32 * mv); L.kn.rotation.z = -0.6 + push * 0.35 * mv - (1 - push) * 0.15 * mv; L.ft.rotation.z = 0.25 - push * 0.2;
+    if (gk) { L.hp.rotation.z = 0.7; L.hp.rotation.x = sg * 0.24; L.kn.rotation.z = -1.05; L.ft.rotation.z = 0.36; return; }
+    if (back) { L.hp.rotation.z = 0.62; L.hp.rotation.x = sg * (0.08 + push * 0.3 * mv); L.kn.rotation.z = -1.0 + push * 0.2; L.ft.rotation.z = 0.4; return; }
+    L.hp.rotation.z = 0.58 + sg * s * amp * 0.35 - push * 0.25 * mv; L.hp.rotation.x = sg * (0.05 + push * 0.32 * mv); L.kn.rotation.z = -0.95 + push * 0.35 * mv - (1 - push) * 0.15 * mv; L.ft.rotation.z = 0.38 - push * 0.2;
   });
   const [A0, A1] = R.arms;
   if (R.ref) { A0.sh.rotation.set(0, 0, s * amp * 0.8); A1.sh.rotation.set(0, 0, -s * amp * 0.8); A0.el.rotation.z = 0.3; A1.el.rotation.z = 0.3; return; }
@@ -3567,8 +3567,9 @@ function g3Pose(R, dt, o) {
   const roll = own && !gk ? Math.sin(R.t * 7.5) * 0.28 : 0;
   if (R.stick) { R.stick.rotation.z = sk * 0.95 + (gk ? 0.1 : own ? -0.05 : 0); R.stick.rotation.x = roll; R.stick.rotation.y = own ? 0.12 : 0; }
   R.hips.rotation.y += tw;
-  A0.sh.rotation.set(0.35 + roll * 0.6, 0, 0.9 + sk * 0.75); A0.el.rotation.z = 0.55 - sk * 0.15;
-  if (own || sk > 0.15 || gk) { A1.sh.rotation.set(-0.25 + roll * 0.4, 0, gk ? 1.0 : 0.85 + sk * 0.5); A1.el.rotation.z = 0.5; } else { A1.sh.rotation.set(-0.85 - Math.abs(s) * 0.15 * mv, 0, 0.35 - s * amp * 0.5); A1.el.rotation.z = 0.35; }
+  A0.sh.rotation.set(0.3 + roll * 0.6, 0, 0.75 + sk * 0.75); A0.el.rotation.z = 0.7 - sk * 0.15;
+  // as duas mãos no stick: a de cima no punho, a de baixo a meio do cabo
+  A1.sh.rotation.set(-0.42 + roll * 0.4, 0, gk ? 1.0 : 1.05 + sk * 0.55); A1.el.rotation.z = gk ? 0.5 : 0.25;
 }
 
 function g3Ensure(m) {
@@ -3649,6 +3650,15 @@ function g3Analysis(ctx, m, proj, cols, W) {
   if (own) {
     // linhas de passe: verde se livre, vermelho se um defensor a corta
     for (const a of A.rink) { if (a === own || a.gk) continue; const blocked = D.rink.some((d) => segD(own.x, own.y, a.x, a.y, d.x, d.y) < 0.8); const p = P2(own.x, own.y, own), q = P2(a.x, a.y, a); ctx.strokeStyle = blocked ? 'rgba(255,90,70,.55)' : 'rgba(80,230,120,.9)'; ctx.lineWidth = blocked ? lw * 0.8 : lw * 1.4; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); const ang = Math.atan2(q[1] - p[1], q[0] - p[0]); const hd = lw * 4; ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] - Math.cos(ang - 0.4) * hd, q[1] - Math.sin(ang - 0.4) * hd); ctx.lineTo(q[0] - Math.cos(ang + 0.4) * hd, q[1] - Math.sin(ang + 0.4) * hd); ctx.fill(); }
+    // movimentos diagonais possíveis: desmarcações em diagonal para o espaço livre, na direção da baliza
+    { const goalU = 37.8; ctx.setLineDash([lw * 2.2, lw * 1.6]); ctx.lineWidth = lw * 1.2;
+      for (const a of A.rink) { if (a === own || a.gk) continue; const [au, av] = m.U(side, a.x, a.y); if (au > 36.5) continue;
+        const best = [];
+        for (const dv of [-1, 1]) { const tu = Math.min(goalU - 1.2, au + 3.2 + (au < 25 ? 1.5 : 0)), tv = clamp(av + dv * 3.2, 1.5, 18.5); if (Math.sign(tv - av) !== Math.sign(10 - av) && Math.abs(av - 10) > 3.5) continue; // a diagonal procura o interior
+          const [tx, ty] = m.dir(side) === 1 ? [tu, tv] : [RK.W - tu, RK.H - tv]; const free = !D.rink.some((d) => Math.hypot(d.x - tx, d.y - ty) < 1.6) && !D.rink.some((d) => segD(a.x, a.y, tx, ty, d.x, d.y) < 0.7);
+          if (free) best.push([tx, ty]); }
+        for (const [tx, ty] of best.slice(0, 1)) { const p = P2(a.x, a.y, a), q = proj(g3P(tx, ty, 0.02)); const mx = (p[0] + q[0]) / 2 + (q[1] - p[1]) * 0.15, my = (p[1] + q[1]) / 2 - (q[0] - p[0]) * 0.15; ctx.strokeStyle = 'rgba(255,213,79,.95)'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(mx, my, q[0], q[1]); ctx.stroke(); const ang = Math.atan2(q[1] - my, q[0] - mx); const hd = lw * 4.5; ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,213,79,.95)'; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] - Math.cos(ang - 0.45) * hd, q[1] - Math.sin(ang - 0.45) * hd); ctx.lineTo(q[0] - Math.cos(ang + 0.45) * hd, q[1] - Math.sin(ang + 0.45) * hd); ctx.fill(); ctx.setLineDash([lw * 2.2, lw * 1.6]); } }
+      ctx.setLineDash([]); }
     // apoios e largura
     const [ou] = m.U(side, own.x, own.y); const fs = Math.max(11, W / 95); ctx.font = `700 ${fs}px system-ui`; ctx.textAlign = 'center';
     for (const a of A.rink) { if (a === own || a.gk) continue; const [au, av] = m.U(side, a.x, a.y); const tag = au < ou - 1.5 ? 'apoio defensivo' : Math.abs(av - 10) > 7 ? 'largura' : au > ou + 1 ? 'apoio ofensivo' : ''; if (!tag) continue; const z = RP.get(a); const q = z ? [z[4][0], z[4][1] - fs * 0.6] : proj(g3P(a.x, a.y, 2.15)); const w = ctx.measureText(tag).width + fs; ctx.fillStyle = 'rgba(10,40,20,.8)'; ctx.fillRect(q[0] - w / 2, q[1] - fs, w, fs * 1.5); ctx.fillStyle = '#7CFC9A'; ctx.fillText(tag, q[0], q[1] - fs * 0.2); }
