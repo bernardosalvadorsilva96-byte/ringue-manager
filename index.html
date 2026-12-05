@@ -4034,7 +4034,7 @@ function g3Ensure(m) {
   if (!g3Supported()) return false;
   const T = m.T; const spA = [clubSpons(T[0].name), clubSpons(T[1].name)]; const clash = colDist(T[0].c1, T[1].c1) < 120; const cols = [[T[0].c1, T[0].c2], clash ? [T[1].c2, T[1].c1] : [T[1].c1, T[1].c2]];
   const key = T[0].name + '|' + T[1].name + '|' + cols[1][0] + '|' + (S.piso || 'madeira') + '|' + JSON.stringify(spA);
-  if (!G3) { try { const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.useLegacyLights = true; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace; r.domElement.id = 'cv3'; G3 = { r, cam: new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 200) }; } catch (e) { G3 = { fail: true }; return false; } }
+  if (!G3) { try { const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.useLegacyLights = true; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace; r.domElement.id = 'cv3'; r.domElement.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); S.cam3 = '2d'; S.gq = 'baixa'; toast('O 3D ficou sem memória neste aparelho — a mudar para 2D (gráficos em baixa).'); try { r.domElement.remove(); } catch (e) {} }); G3 = { r, cam: new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 200) }; } catch (e) { G3 = { fail: true }; return false; } }
   G3.spByC1 = { [cols[0][0]]: spA[0], [cols[1][0]]: spA[1] };
   if (G3.key !== key) { G3.kt = {}; if (G3.scene) G3.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); G3.mats = {}; G3.nt = {}; Object.assign(G3, g3Build(m, cols)); G3.key = key; G3.rigs = new Map(); G3.cols = cols; G3.cpos = null; }
   const host = $('#cv') && $('#cv').parentElement; if (host && G3.r.domElement.parentElement !== host) { G3.r.domElement.style.position = 'absolute'; host.insertBefore(G3.r.domElement, $('#cv')); G3.lastW = null; }
@@ -4195,6 +4195,7 @@ function g3Photogs() {
 }
 const _drawFM = draw;
 draw = function (m) {
+  if (S && S.gq === 'alta' && !S.gqTouch && ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) { S.gqTouch = true; S.gq = 'media'; }
   if (S && !S.gq) S.gq = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || innerWidth < 900 || (navigator.hardwareConcurrency || 8) <= 4 ? 'media' : 'alta';
   if (typeof G3 !== 'undefined' && G3 && G3.scene) g3Photogs();
   if (!MS || !MS.huddle || m !== MS.m) return _drawFM(m);
@@ -4308,7 +4309,14 @@ loop = function (t) {
     MS.hlHold = Math.max(0, (MS.hlHold || 0) - 0.016);
   }
   const sp = MS.speed; SPEEDS.dyn = SPEEDS[sp] * mult; MS.speed = 'dyn';
-  try { _loopJ(t); } finally { if (MS) MS.speed = sp; }
+  try { _loopJ(t); } catch (err) {
+    console.error(err); MS.errN = (MS.errN || 0) + 1;
+    const g3 = /g3|THREE|WebGL/i.test(String(err && err.stack) + String(err && err.message));
+    if (!MS.errShown) { MS.errShown = true; toast((g3 ? 'O 3D falhou neste aparelho — a mudar para 2D. ' : 'Erro no jogo: ') + (err && err.message ? err.message.slice(0, 120) : '')); }
+    if (g3 || MS.errN > 3) { S.cam3 = '2d'; try { if (G3 && G3.r) G3.r.domElement.remove(); } catch (e2) {} try { sizeCanvas(); } catch (e3) {} }
+    if (MS) { MS.speed = sp; cancelAnimationFrame(MS.raf); MS.raf = requestAnimationFrame(loop); }
+    return;
+  } finally { if (MS) MS.speed = sp; }
   if (!MS || !MS.m) return;
   const ff = $('#hlff'); if (ff) ff.classList.toggle('hide', mult <= 1);
   tickUpd(m);
