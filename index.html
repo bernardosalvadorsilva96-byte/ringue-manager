@@ -350,7 +350,7 @@ PLAYS.losango = PLAYS['1-2-1']; PLAYS.quadrado = PLAYS['2-2'];
 // probabilidade de ação por decisão do portador, por sistema
 const ACT = { '2-2': { BD: 0.1, BI: 0.05, banda: 0.04, corte: 0.35 }, '3-1': { BD: 0.12, BI: 0.08, banda: 0.03, corte: 0.2 }, '1-2-1': { BD: 0.1, BI: 0.1, banda: 0.05, corte: 0.2 }, '2-1-1': { BD: 0.1, BI: 0.12, banda: 0.12, corte: 0.2 }, zona4: { BD: 0.18, BI: 0.08, banda: 0.15, corte: 0.2 } };
 ACT.losango = ACT['1-2-1']; ACT.quadrado = ACT['2-2'];
-let SHOTW = 0.33, XGB = 0.28, XGP = 1.0;
+let SHOTW = 0.21, XGB = 0.185, XGP = 1.0;
 const POSORD = { DEF: 0, MED: 1, AV: 2, GR: 3 };
 const sn = (p) => { const s = p.name.split(' '); return s.length > 1 ? s[0][0] + '. ' + s[s.length - 1] : p.name; };
 
@@ -688,7 +688,8 @@ class Match {
     else if (!this.play && !a && !tr && !pp && cu > 15 && T.org && this.rng() < 0.4 * (T.tac.auto === false ? 1 : 1)) { this.startPlay(c, T); if (this.play && this.runPlay(c, T)) return; }
     else if (!a && !tr && !pp && cu > 14 && T.org) this.maybeAction(c);
     const fin = this.finT && this.finT.side === c.side ? 1.7 : 1;
-    const late = (this.possClock > 30 ? 1.8 : 1) * (freed ? 1.5 : 1) * ((c.freeT || 0) > 0 ? 1.6 : 1) * (tr ? 1.35 : 1) * (pp ? 0.8 : 1) * fin;
+    const lead = this.score[c.side] - this.score[1 - c.side]; const mg = lead >= 3 ? Math.pow(0.55, lead - 2) : lead <= -4 ? 0.8 : 1; // gestão do resultado: quem ganha por muito circula a bola
+    const late = mg * (this.possClock > 30 ? 1.8 : 1) * (freed ? 1.5 : 1) * ((c.freeT || 0) > 0 ? 1.6 : 1) * (tr ? 1.35 : 1) * (pp ? 0.8 : 1) * fin;
     const wShot = cu > 23 && cu < RK.W - RK.GL ? clamp((15 - d) / 15, 0, 1) * (0.8 + tac.ment * 0.35) * Math.pow(this.eff(c, 'rem') / 70, 0.5) * late * SHOTW : 0;
     const wPass = (0.55 + this.eff(c, 'pas') / 200 - tac.ment * 0.1) * (pp ? 1.4 : 1) * (this.act && this.act.passTo ? 1.5 : 1);
     const wDrib = d > 5 ? (0.75 + this.eff(c, 'pat') / 220 + tac.ment * 0.08) * (tr ? 1.5 : cu < 22 ? 0.7 : 1) : 0.05;
@@ -1320,7 +1321,7 @@ function seasonEndClub() {
   for (const p of squad(me(), 'sen')) {
     if (p.loanFrom) { const o = C(p.loanFrom); if (o) { transfer(p, o, 'sen'); mail('Secretaria técnica', 'Fim de empréstimo', p.name + ' regressa ao ' + o.name + '.'); } continue; }
     p.ctr = (p.ctr || 1) - 1;
-    if (p.ctr <= 0) { if (p.age >= 33 || Math.random() < 0.25) { me().sq.sen = me().sq.sen.filter((i) => i !== p.id); p.club = '_free'; S.free.push(p.id); mail('Secretaria técnica', 'Fim de contrato', p.name + ' terminou contrato e saiu do clube.'); } else { p.ctr = 1 + Math.floor(Math.random() * 2); p.wage = Math.round(wageOf(p) * 1.05 / 10) * 10; mail('Secretaria técnica', 'Renovação', `${p.name} renovou por ${p.ctr} época(s) com um salário de ${eur(p.wage)}/mês.`); } }
+    if (p.ctr <= 0) { if ((p.age >= 36 && Math.random() < 0.4) || Math.random() < 0.08) { me().sq.sen = me().sq.sen.filter((i) => i !== p.id); p.club = '_free'; S.free.push(p.id); mail('Secretaria técnica', 'Fim de contrato', p.name + ' terminou contrato e saiu do clube.'); } else { p.ctr = 1 + Math.floor(Math.random() * 2); p.wage = Math.round(wageOf(p) * 1.05 / 10) * 10; mail('Secretaria técnica', 'Renovação', `${p.name} renovou por ${p.ctr} época(s) com um salário de ${eur(p.wage)}/mês.`); } }
   }
   for (const id of me().sq.sen) { const p = P(id); if (p && !p.wage) p.wage = wageOf(p); }
   S.free = S.free.filter((id) => P(id)).slice(-20); genFree();
@@ -2020,7 +2021,7 @@ function buildEurope(S) {
 }
 function euSim(f, neutral) {
   const sh = strength(C(f.h)) || 40, sa = strength(C(f.a)) || 40;
-  const ex = neutral ? 1.35 : 1.5; f.gh = poisson(Math.min(7.5, 3.1 * Math.pow(sh / sa, ex) * (neutral ? 1 : 1.08))); f.ga = poisson(Math.min(7.5, 3.1 * Math.pow(sa / sh, ex) * (neutral ? 1 : 0.94)));
+  const ex = neutral ? 1.05 : 1.15; f.gh = poisson(Math.min(5.2, 2.35 * Math.pow(sh / sa, ex) * (neutral ? 1 : 1.08))); f.ga = poisson(Math.min(5.2, 2.35 * Math.pow(sa / sh, ex) * (neutral ? 1 : 0.94)));
   if (f.ko && f.gh === f.ga) f.pw = Math.random() < sh / (sh + sa) ? 0 : 1;
 }
 function winOf(f) { return f.gh > f.ga ? f.h : f.ga > f.gh ? f.a : f.pw === 0 ? f.h : f.a; }
@@ -2768,7 +2769,7 @@ function simFixture(key, f, dt = 0.5) {
 function poisson(l) { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; }
 function quickSim(f) {
   const h = C(f[0]), a = C(f[1]); const sh = strength(h) || 40, sa = strength(a) || 40;
-  const gh = poisson(Math.min(7.5, 3.1 * Math.pow(sh / sa, 1.5) * 1.08)), ga = poisson(Math.min(7.5, 3.1 * Math.pow(sa / sh, 1.5) * 0.94));
+  const gh = poisson(Math.min(5.2, 2.35 * Math.pow(sh / sa, 1.15) * 1.08)), ga = poisson(Math.min(5.2, 2.35 * Math.pow(sa / sh, 1.15) * 0.94));
   f[2] = gh; f[3] = ga;
   for (const [club, g, res] of [[h, gh, Math.sign(gh - ga)], [a, ga, Math.sign(ga - gh)]]) {
     const ps = squad(club, 'sen'); if (!ps.length) continue;
@@ -2837,24 +2838,24 @@ function endSeason() {
     const p = S.players[id]; p.age++;
     const gap = p.pot - ovr(p);
     let d = 0;
-    if (p.age <= 21) d = Math.max(0, Math.round(gap * 0.3 + (p.st.j >= 10 ? 1 : 0) + Rg()));
+    if (p.age <= 21) d = Math.max(0, Math.round(gap * 0.18 + (p.st.j >= 10 ? 0.5 : 0) + Rg() * 0.8));
     else if (p.age <= 27) d = gap > 0 ? Math.round(Rg() * 2) : 0;
-    else if (p.age <= 30) d = Math.round(Rg() * 2) - 1;
-    else if (p.age <= 33) d = -1 - Math.round(Rg());
-    else d = -2 - Math.round(Rg() * 2);
+    else if (p.age <= 31) d = Rg() < 0.25 ? -1 : 0;
+    else if (p.age <= 34) d = Rg() < 0.6 ? -1 : 0;
+    else d = -1 - (Rg() < 0.4 ? 1 : 0);
     if (d) growPlayer(p, d * 2);
     p.st = { j: 0, g: 0, a: 0, rs: 0, rn: 0 }; p.cond = 100; p.morale = 60;
   }
   for (const club of Object.values(S.clubs)) {
     const mine = club.id === S.clubId;
     // reformas
-    for (const p of squad(club, 'sen')) if (p.age >= 37 || (p.age >= 34 && Rg() < 0.3)) { club.sq.sen = club.sq.sen.filter((i) => i !== p.id); delete S.players[p.id]; if (mine) news(p.name + ' terminou a carreira.', 'info'); }
+    for (const p of squad(club, 'sen')) if (p.age >= 41 || (p.age >= 38 && Rg() < 0.35) || (p.age >= 36 && Rg() < 0.1)) { club.sq.sen = club.sq.sen.filter((i) => i !== p.id); delete S.players[p.id]; if (mine) news(p.name + ' terminou a carreira.', 'info'); }
     // transições de escalão
     for (const p of squad(club, 's19')) if (p.age >= 19) { club.sq.s19 = club.sq.s19.filter((i) => i !== p.id); p.tier = 'sen'; club.sq.sen.push(p.id); if (mine) news(p.name + ' sobe aos Séniores.', 'youth'); }
     for (const p of squad(club, 's17')) if (p.age >= 17) { club.sq.s17 = club.sq.s17.filter((i) => i !== p.id); p.tier = 's19'; club.sq.s19.push(p.id); if (mine) news(p.name + ' passa a Sub-19.', 'youth'); }
     if (!mine) {
       let sen = squad(club, 'sen').sort((a, b) => ovr(b) - ovr(a));
-      while (sen.length > 12) { const out = sen.pop(); club.sq.sen = club.sq.sen.filter((i) => i !== out.id); delete S.players[out.id]; }
+      while (sen.length > 13) { const out = sen.pop(); club.sq.sen = club.sq.sen.filter((i) => i !== out.id); delete S.players[out.id]; }
       const need = (pos, n) => { const have = squad(club, 'sen').filter((p) => (pos === 'GR') === (p.pos === 'GR')).length; for (let i = have; i < n; i++) genPlayer(S, club, 'sen', pos === 'GR' ? 'GR' : ['DEF', 'MED', 'AV'][i % 3], Rg); };
       need('GR', 2); need('F', 9);
     }
