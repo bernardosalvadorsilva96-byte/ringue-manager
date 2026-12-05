@@ -312,6 +312,25 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 .poser>div.w{opacity:1}.poser>div.w b{color:#e3b341}
 .poser span{width:26px;font-size:11px;color:#8b98ad}.poser b{flex:1;font-size:13px}.poser em{font-style:normal;font-weight:700;font-size:16px}
 .poser small{display:block;color:#8b98ad;font-size:11px;margin-top:4px}
+.wkstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px!important;margin-bottom:14px}
+.wkstrip .wd{border-radius:9px;padding:8px 8px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);min-width:0}
+.wkstrip .wd b{display:block;font-size:12px;letter-spacing:.02em;color:#8b98ad}
+.wkstrip .wd span{display:block;font-size:12px;line-height:1.3;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.wkstrip .wd.past{opacity:.4}
+.wkstrip .wd.now{background:rgba(200,16,46,.18);border-color:rgba(200,16,46,.7)}
+.wkstrip .wd.now b{color:#fff}
+.wkstrip .wd.md span{font-weight:700;color:#e3b341}
+.inbox .ibx{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.06);padding:8px 2px;color:inherit;cursor:pointer;font:inherit}
+.inbox .ibx:hover{background:rgba(255,255,255,.04)}
+.inbox .ibx>span{display:flex;gap:8px;align-items:center;font-size:13px}
+.inbox .ibx>span:last-child{color:#a9b4c6;font-size:12.5px;margin-top:2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox .ibx small{margin-left:auto;color:#8b98ad;font-size:11px}
+.inbox .ibx.unr b,.inbox .ibx.unr>span:last-child{color:#fff;font-weight:700}
+.inbox .ibx.act{border-left:3px solid #e3b341;padding-left:8px}
+.inbox .dot{width:7px;height:7px;border-radius:50%;background:#c8102e;display:inline-block}
+.inbox .ub{font-style:normal;font-size:11px;background:#c8102e;color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.mailm h3{margin:4px 0 10px}.mailm .mbody{max-height:55vh;overflow:auto;line-height:1.5;font-size:14px;margin-bottom:12px}
+@media(max-width:760px){.wkstrip{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto}.wkstrip .wd span{font-size:11px}}
 </style></head><body><div id="app"></div><script>
 // ===== Motor de jogo — hóquei em patins (ringue 40x20) =====
 const RK = { W: 40, H: 20, GL: 2.2, GW: 1.7, AD: 5.4, AW: 9 };
@@ -1191,7 +1210,7 @@ function valueOf(p) {
   return v > 5000 ? Math.round(v / 500) * 500 : Math.round(v / 50) * 50;
 }
 function wageBill(club) { return squad(club, 'sen').reduce((s, p) => s + (p.wage || wageOf(p)), 0); }
-function mail(from, subj, body, act) { S.mail.unshift({ id: 'm' + S.nextId++, s: S.season, w: S.week, from, subj, body, read: false, act: act || null }); S.mail = S.mail.slice(0, 120); }
+function mail(from, subj, body, act) { S.mail.unshift({ id: 'm' + S.nextId++, s: S.season, w: S.week, from, subj, body, read: false, act: act || null }); S.mail = S.mail.slice(0, 200); }
 const unread = () => (S.mail || []).filter((m) => !m.read).length;
 const marketOpen = () => S.phase === 'pre' || (S.week >= 11 && S.week <= 13);
 
@@ -1377,10 +1396,10 @@ function tabDirecao() {
 function tabEmail() {
   const M = S.mail; const sel = UI.mailSel && M.find((m) => m.id === UI.mailSel) || M[0];
   if (sel) sel.read = true;
-  $('#main').innerHTML = `<div class="mailbox"><div class="card mlist">${M.map((m) => `<button class="mi ${m === sel ? 'on' : ''} ${m.read ? '' : 'unr'}" data-m="${m.id}"><b>${esc(m.from)}</b><span>${esc(m.subj)}</span><small class="muted">${m.s}/${String(m.s + 1).slice(2)} · J${m.w + 1}</small></button>`).join('') || '<p class="muted">Sem mensagens.</p>'}</div>
-  <div class="card mread">${sel ? `<h3>${esc(sel.subj)}</h3><p class="muted small">De: ${esc(sel.from)}</p><div class="mbody">${esc(sel.body).replace(/\n/g, '<br>')}</div>${sel.act && sel.act.type === 'offer' && !sel.act.done ? `<div class="row end"><button class="btn" id="mNo">Recusar</button><button class="btn pri" id="mYes">Aceitar ${eur(sel.act.fee)}</button></div>` : sel.act && sel.act.done ? '<p class="muted small">Respondido.</p>' : ''}` : ''}</div></div>`;
+  $('#main').innerHTML = `<div class="mailbox"><div class="card mlist">${M.map((m) => `<button class="mi ${m === sel ? 'on' : ''} ${m.read ? '' : 'unr'}" data-m="${m.id}"><b>${esc(m.from)}</b><span>${esc(m.subj)}</span><small class="muted">${m.s}/${String(m.s + 1).slice(2)} · J${m.w + 1}${m.d != null ? ' · ' + DIAS3[m.d] : ''}</small></button>`).join('') || '<p class="muted">Sem mensagens.</p>'}</div>
+  <div class="card mread">${sel ? `<h3>${esc(sel.subj)}</h3><p class="muted small">De: ${esc(sel.from)}</p><div class="mbody">${esc(sel.body).replace(/\n/g, '<br>')}</div>${mailActs(sel)}` : ''}</div></div>`;
   document.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { UI.mailSel = b.dataset.m; renderHub(); }));
-  if ($('#mYes')) { $('#mYes').onclick = () => { mailAction(sel.id, true); renderHub(); }; $('#mNo').onclick = () => { mailAction(sel.id, false); renderHub(); }; }
+  document.querySelectorAll('[data-mact]').forEach((b) => (b.onclick = () => { mailAction(sel.id, b.dataset.mact === '1'); render(); }));
   save();
 }
 function tabRelatorios() {
@@ -2632,6 +2651,161 @@ function weeklyMentor() {
   const M = S.mentor || {};
   for (const yid in M) { const y = P(yid), s = P(M[yid]); if (!y || !s || y.club !== S.clubId || s.club !== S.clubId) { delete M[yid]; continue; } y.morale = clamp((y.morale ?? 60) + 2, 10, 99); s.morale = clamp((s.morale ?? 60) + 1, 10, 99); if (ovr(y) < y.pot + 2 && Math.random() < 0.3) growPlayer(y, 1); }
 }
+// =================== DIA A DIA E PROPOSTAS DE TREINADOR ===================
+const DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const DIAS3 = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const MIDWEEK = 2; // jogos da Taça, Europa e Supertaça à quarta-feira
+function mdIdx() { return myLg() === 'P' ? 5 : 6; } // Placard ao sábado, restantes divisões ao domingo
+function dayOf() { return S.day || 0; }
+function weekPlan() {
+  const md = mdIdx(); const f = S.phase === 'season' && !S.done ? userFixture() : null;
+  const mid = (typeof supPending === 'function' && supPending()) ? 'Supertaça' : (typeof cupPending === 'function' && cupPending()) ? 'Taça de Portugal' : (typeof euPending === 'function' && euPending()) ? euPending().comp.name : null;
+  const ex = (i) => { const s = S.micro && S.micro.s[i]; return s && EX[s.ex] ? EX[s.ex].n.replace(/ \(.*\)$/, '') : 'Treino'; };
+  const o = f ? C(f[0] === S.clubId ? f[1] : f[0]) : null;
+  const plan = ['Recuperação e análise do jogo', 'Treino · ' + ex(0), mid ? '🏆 ' + mid : 'Vídeo e observação do adversário', 'Treino · ' + ex(1), 'Treino · ' + ex(2), 'Folga', 'Folga'];
+  plan[md] = o ? '🏒 ' + (f[0] === S.clubId ? 'vs ' : '@ ') + o.short : 'Sem jogo';
+  if (md === 6) plan[5] = 'Ativação e convocatória'; else plan[4] = 'Ativação e convocatória';
+  return plan;
+}
+
+// ---------- e-mails do dia ----------
+function mailD(from, subj, body, act) { mail(from, subj, body, act); S.mail[0].d = dayOf(); S.mail[0].fresh = true; }
+function dailyMail(d) {
+  if (S.phase !== 'season' || S.done) return;
+  const c = me(); const ps = eligible(c); const f = userFixture(); const md = mdIdx();
+  if (d === 0) {
+    const inj = ps.filter((p) => p.inj); const risk = ps.filter((p) => !p.inj && (acwr(p) ?? 0) > 1.3); const low = ps.filter((p) => !p.inj && (p.cond ?? 100) < 70);
+    mailD('Departamento médico', 'Boletim clínico — ' + DIAS[0], (inj.length ? 'Lesionados:\n' + inj.map((p) => `• ${p.name} — ${p.injT || 'lesão'} (${p.inj} sem.)`).join('\n') : 'Sem lesionados no plantel sénior.') + (risk.length ? '\n\nEm risco por carga (ACWR > 1,3):\n' + risk.map((p) => '• ' + p.name).join('\n') + '\nSugerimos reduzir a intensidade destes atletas.' : '') + (low.length ? '\n\nCondição física abaixo de 70%: ' + low.map((p) => p.name).join(', ') + '.' : ''));
+  }
+  if (d === 1 && S.micro) {
+    mailD('Adjunto', 'Plano de treino da semana', 'Microciclo definido:\n' + S.micro.s.map((s, i) => `• ${['Terça', 'Quinta', 'Sexta'][i]}: ${EX[s.ex] ? EX[s.ex].n : s.ex} — ${s.min} min, PSE prevista ${s.pse}`).join('\n') + `\n\nCarga planeada: ${plannedLoad()} UA. Podes ajustar em Treino › Microciclo.`);
+  }
+  if (d === 2 && f) {
+    const o = C(f[0] === S.clubId ? f[1] : f[0]); const tr = table(myLg()).find((r) => r.id === o.id); const key = squad(o, 'sen').slice().sort((a, b) => ovr(b) - ovr(a)).slice(0, 3);
+    mailD('Observação', 'Relatório do adversário: ' + o.name, `${o.name} — ${posOf(myLg(), o.id)}.º lugar, ${tr ? tr.gm + ' golos marcados e ' + tr.gs + ' sofridos' : ''}.\nForça do plantel: ${strength(o)} (nós: ${strength(c)}).\nJogadores-chave: ${key.map((p) => p.name + ' (' + PS(p.pos) + ', ' + ovr(p) + ')').join(', ')}.\n\n${strength(o) > strength(c) + 4 ? 'Adversário mais forte: recomendamos bloco médio e transições rápidas.' : strength(o) < strength(c) - 4 ? 'Somos favoritos: podemos assumir o jogo com pressão alta.' : 'Jogo equilibrado: a eficácia nas bolas paradas pode decidir.'}`);
+  }
+  if (d === 3) {
+    const sen = squad(c, 'sen').filter((p) => !p.inj && !p.loanFrom); const sad = sen.filter((p) => (p.morale ?? 60) < 45).sort((a, b) => (a.morale ?? 60) - (b.morale ?? 60))[0];
+    if (sad) mailD(sad.name, 'Pedido de conversa', `Mister, tenho tido poucos minutos e gostava de perceber o que espera de mim. Estou disponível para trabalhar mais, mas preciso de sentir confiança.\n\n(Moral atual: ${Math.round(sad.morale ?? 60)})`);
+    else if (Math.random() < 0.5) mailD('Comunicação do clube', 'Pedido de entrevista', `Um jornal regional pede uma entrevista sobre o momento da equipa (${posOf(myLg(), S.clubId)}.º lugar). A direção agradece a disponibilidade.`);
+  }
+  if (d === md - 1 && f) {
+    const ok = validLineup(S.lineup);
+    mailD('Adjunto', 'Convocatória para ' + DIAS[md].toLowerCase(), ok ? 'A convocatória está definida na Tática. Bom jogo!' : 'Ainda não definiste a convocatória. Se não o fizeres, escolho a melhor equipa disponível. Podes rever em Equipa › Tática.');
+  }
+  if (d === MIDWEEK) jobRoll(false);
+}
+function advanceDay() {
+  const before = S.mail.length ? S.mail[0].id : null;
+  for (const m of S.mail) m.fresh = false;
+  S.day = dayOf() + 1;
+  if (S.day > 6) { S.day = 0; finishWeek(); } else dailyMail(S.day);
+  save(); render();
+  const nw = []; for (const m of S.mail) { if (m.id === before) break; nw.push(m); }
+  const big = nw.find((m) => m.act && !m.act.done);
+  if (big) openMail(big.id); else if (nw.length) toast(DIAS[dayOf()] + ' · ' + nw.length + (nw.length > 1 ? ' novos e-mails' : ' novo e-mail'));
+}
+
+// ---------- ler e-mails em janela ----------
+function mailActs(m) {
+  if (!m.act || m.act.done) return m.act && m.act.done ? `<p class="muted small">${m.act.exp ? 'Proposta expirada.' : 'Respondido.'}</p>` : '';
+  if (m.act.type === 'offer') return `<div class="row end"><button class="btn" data-mact="0">Recusar</button><button class="btn pri" data-mact="1">Aceitar ${eur(m.act.fee)}</button></div>`;
+  if (m.act.type === 'job') return `<div class="row end"><button class="btn" data-mact="0">Recusar</button><button class="btn pri" data-mact="1">Aceitar o cargo</button></div>`;
+  return '';
+}
+function openMail(id) {
+  const m = S.mail.find((x) => x.id === id); if (!m) return; m.read = true; save();
+  modal(`<div class="mailm"><div class="muted small">${esc(m.from)} · ${m.d != null ? DIAS[m.d] + ', ' : ''}J${m.w + 1}</div><h3>${esc(m.subj)}</h3><div class="mbody">${esc(m.body).replace(/\n/g, '<br>')}</div>${mailActs(m)}<div class="row end"><button class="btn ghost" data-close>Fechar</button></div></div>`);
+  document.querySelectorAll('[data-mact]').forEach((b) => (b.onclick = () => { closeModal(); mailAction(m.id, b.dataset.mact === '1'); render(); }));
+}
+
+// ---------- propostas para treinador ----------
+function repBonus() { const K = S.career; return (K.titles || []).length * 2.5 + (K.seasons || []).filter((s) => s.ok).length * 1.5 + (S.board.conf - 50) / 8; }
+function jobPool(better) {
+  const cur = me(); const sc = strength(cur); const top = sc + 3 + Math.max(0, repBonus());
+  const pending = new Set(S.mail.filter((m) => m.act && m.act.type === 'job' && !m.act.done).map((m) => m.act.club));
+  return Object.values(S.clubs).filter((x) => x.id !== cur.id && LF[x.lg] != null && !/ B$/.test(x.name) && !pending.has(x.id) && strength(x) <= top && strength(x) >= (better ? sc + 1 : sc - 8));
+}
+function jobOffer(club, why) {
+  const sal = Math.round((900 + strength(club) * 40 * (LF[club.lg] >= 1 ? 2.2 : 1)) / 50) * 50; const tr = table(club.lg).findIndex((r) => r.id === club.id) + 1;
+  mailD('Presidente do ' + club.name, 'Convite para treinador principal', `Caro ${S.coach},\n\n${why}\n\nO ${club.name} (${LEAGUES_DEF[club.lg].name}${S.phase === 'season' && tr ? ', ' + tr + '.º lugar' : ''}, força do plantel ${strength(club)}) gostaria de contar consigo como treinador principal.\nProposta: contrato até ao fim da próxima época, ${eur(sal)}/mês.\n\nAguardamos resposta até ao fim da próxima semana.`, { type: 'job', club: club.id, until: S.week + 2, s: S.season });
+  news('Rumores: o ' + club.name + ' está interessado em ' + S.coach + '.', 'info');
+}
+function jobRoll(seasonEnd) {
+  if (!S.career || S.nt && S.nt.only) return; const since = S.jobSince || { s: S.season, w: 0 };
+  if (!seasonEnd && (S.season === since.s && S.week - since.w < 6)) return;
+  if (seasonEnd) {
+    const last = (S.career.seasons || []).slice(-1)[0]; const ok = last && last.ok;
+    const n = ok ? (Math.random() < 0.5 ? 2 : 1) : Math.random() < 0.35 ? 1 : 0;
+    const pool = jobPool(ok).sort(() => Math.random() - 0.5);
+    for (const c of pool.slice(0, n)) jobOffer(c, ok ? 'Acompanhámos com atenção a época que fez e o cumprimento dos objetivos.' : 'Procuramos um treinador com o seu perfil para o novo projeto.');
+    return;
+  }
+  const conf = S.board.conf; const p = conf >= 70 ? 0.06 : conf >= 50 ? 0.025 : 0.01;
+  if (Math.random() > p) return;
+  const tbl = (lg) => table(lg); // clubes em crise (2.ª metade da tabela) mudam de treinador
+  const pool = jobPool(conf >= 60).filter((x) => { const t = tbl(x.lg); const i = t.findIndex((r) => r.id === x.id); return i >= t.length / 2; });
+  const c = pool.sort(() => Math.random() - 0.5)[0]; if (c) jobOffer(c, 'Decidimos mudar de treinador e o seu trabalho tem-nos impressionado.');
+}
+function takeJob(cid) {
+  const old = me(); const nc = C(cid); if (!nc) return;
+  news(S.coach + ' deixa o ' + old.name + ' e é o novo treinador do ' + nc.name + '.', 'big');
+  S.clubId = cid; S.lineup = null; S.fin = null; S.board = null; S.listed = []; S.jobSince = { s: S.season, w: S.week };
+  S.career.clubs.push({ id: nc.id, name: nc.name, from: S.season }); buildYouth(S); ensureClub();
+  for (const m of S.mail) if (m.act && !m.act.done) { m.act.done = true; m.act.exp = true; }
+  save(); UI.tab = 'inicio';
+}
+const _mailActionJ = mailAction;
+mailAction = function (id, yes) {
+  const m = S.mail.find((x) => x.id === id);
+  if (m && m.act && m.act.type === 'job' && !m.act.done) {
+    m.act.done = true;
+    if (yes) { const c = C(m.act.club); confirmBox(`Aceitar o cargo de treinador do ${c.name}? Deixas o ${me().name} de imediato.`, () => { takeJob(c.id); render(); toast('Bem-vindo ao ' + c.name + '!'); }); m.act.done = false; return; }
+    mail('Presidente do ' + C(m.act.club).name, 'Resposta recebida', 'Lamentamos a decisão, mas respeitamos. Desejamos-lhe boa sorte.'); save(); return;
+  }
+  _mailActionJ(id, yes);
+};
+
+// ---------- ligação ao fluxo ----------
+const _finishWeekD = finishWeek;
+finishWeek = function () {
+  _finishWeekD(); S.day = 0;
+  for (const m of S.mail) if (m.act && m.act.type === 'job' && !m.act.done && (m.act.s !== S.season || S.week >= m.act.until)) { m.act.done = true; m.act.exp = true; }
+  dailyMail(0);
+};
+const _endSeasonD = endSeason;
+endSeason = function () { _endSeasonD(); S.day = 0; jobRoll(true); save(); };
+const _contStateD = contState;
+contState = function () {
+  const st = _contStateD(); if (S.phase === 'pre' || S.done) return st; const d = dayOf();
+  const nx = () => ({ t: 'Continuar', s: d >= 6 ? 'Avançar para a próxima semana' : DIAS[d + 1], k: 'day' });
+  if (['cup', 'eu', 'sup'].includes(st.k) && d < MIDWEEK) return nx();
+  if (st.k === 'match' && d < mdIdx()) return nx();
+  if (st.k === 'week') return nx();
+  return st;
+};
+const _doContinueD = doContinue;
+doContinue = function () { const st = contState(); if (st.k === 'day') return advanceDay(); _doContinueD(); };
+const _renderHubD = renderHub;
+renderHub = function () {
+  _renderHubD();
+  const w = document.querySelector('.when span'); if (w && S.phase === 'season' && !S.done) w.textContent = DIAS[dayOf()] + ' · Jornada ' + (S.week + 1) + ' de ' + rounds();
+  if ((UI.tab || 'inicio') !== 'inicio' || S.phase !== 'season' || S.done) return;
+  const d = dayOf(); const md = mdIdx(); const plan = weekPlan(); const main = $('#main'); if (!main) return;
+  main.insertAdjacentHTML('afterbegin', `<div class="card wkstrip">${plan.map((t, i) => `<div class="wd ${i < d ? 'past' : i === d ? 'now' : ''} ${i === md ? 'md' : ''}"><b>${DIAS3[i]}</b><span>${esc(t)}</span></div>`).join('')}</div>`);
+  // os jogos só se jogam no dia certo
+  if (d < md && $('#bLive')) { const r = $('#bLive').parentNode; r.innerHTML = `<p class="muted center">Jogo no ${DIAS[md].toLowerCase()} — ${md - d === 1 ? 'falta 1 dia' : 'faltam ' + (md - d) + ' dias'}. Usa <b>Continuar</b> para avançar.</p>`; }
+  if (d < MIDWEEK) for (const id of ['bCpL', 'bSpL', 'bEuL']) { const b = $('#' + id); if (b) b.parentNode.innerHTML = `<p class="muted center">Jogo na quarta-feira.</p>`; }
+  // caixa de entrada no painel
+  const col = document.querySelector('#main > .grid2 > div:last-child'); if (!col) return;
+  const M = S.mail.slice(0, 6);
+  col.insertAdjacentHTML('afterbegin', `<div class="card wdg inbox"><h3>Caixa de entrada ${unread() ? `<em class="ub">${unread()} por ler</em>` : ''}</h3>${M.map((m) => `<button class="ibx ${m.read ? '' : 'unr'} ${m.act && !m.act.done ? 'act' : ''}" data-om="${m.id}"><span>${m.fresh ? '<i class="dot"></i>' : ''}<b>${esc(m.from)}</b><small>${m.d != null ? DIAS3[m.d] + ' · ' : ''}J${m.w + 1}</small></span><span>${esc(m.subj)}</span></button>`).join('') || '<p class="muted">Sem mensagens.</p>'}<button class="btn ghost small" id="ibAll">Ver todos</button></div>`);
+  document.querySelectorAll('[data-om]').forEach((b) => (b.onclick = () => openMail(b.dataset.om)));
+  $('#ibAll').onclick = () => { UI.tab = 'caixa'; renderHub(); };
+};
+
+const _endPreseasonD = endPreseason;
+endPreseason = function () { _endPreseasonD(); S.day = 0; dailyMail(0); };
 // ===== Ringue Manager — lógica de carreira + interface =====
 const KEY = 'ringue-manager-v1';
 let S = null;
