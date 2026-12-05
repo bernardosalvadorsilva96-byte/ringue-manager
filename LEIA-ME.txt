@@ -1,0 +1,16 @@
+RINGUE MANAGER — aplicação para telemóvel (versão para partilhar)
+
+Esta pasta é uma aplicação web instalável. Depois de publicada num endereço próprio
+(por exemplo GitHub Pages, como o Hóquei Manager 2027), abre-se no telemóvel e pode
+ser instalada no ecrã principal; funciona sem internet depois da primeira abertura.
+
+1. Crie uma conta gratuita em github.com e um repositório público (ex.: ringue-manager).
+2. Carregue TODOS os ficheiros desta pasta (Add file > Upload files).
+3. Settings > Pages > Branch: main / (root) > Save.
+4. Ao fim de 1–2 minutos o jogo fica em https://O-SEU-UTILIZADOR.github.io/ringue-manager/
+5. iPhone: abra no Safari > Partilhar > «Adicionar ao ecrã principal».
+   Android: abra no Chrome > menu ⋮ > «Instalar aplicação».
+
+Nesta versão os atletas de formação do SAB têm nomes fictícios.
+A versão pessoal (com os nomes reais) é o ficheiro «Ringue Manager.html»: abra-o no
+computador com o Safari ou o Chrome, sem precisar de internet nem do Claude.
