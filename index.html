@@ -3121,7 +3121,7 @@ function clubSpons(name) {
   const c = Object.values(S.clubs).find((x) => x.name === name); if (!c) return null;
   if (c.id === S.clubId && S.com && S.com.club === S.clubId) { const D = S.com.deals || {}; const o = {}; for (const [k] of COM_SLOTS) o[k] = D[k] ? D[k].brand : null; if (S.com.supplier) { const d = COM_SUP.find((x) => x.id === S.com.supplier.id); if (d) S.com.supplier.n = d.n; } o.sup = S.com.supplier ? S.com.supplier.n : null; return o; }
   const h = hashS(c.id) >>> 0; const L = COM_BRANDS.length; const pick = (i) => COM_BRANDS[(h + i * 7) % L];
-  const big = LF[c.lg] >= 1; return { sup: COM_SUP[(h >> 3) % COM_SUP.length].n, principal: pick(0), manga: big ? pick(1) : null, calcoes: big || h % 3 === 0 ? pick(2) : null, piso: pick(3), tabelas: pick(4) };
+  const big = LF[c.lg] >= 1; return { sup: COM_SUP[(h >>> 3) % COM_SUP.length].n, principal: pick(0), manga: big ? pick(1) : null, calcoes: big || h % 3 === 0 ? pick(2) : null, piso: pick(3), tabelas: pick(4) };
 }
 // marca do material pessoal de cada jogador (stick e patins), sempre a mesma para o mesmo atleta
 function gearBrand(seed, k) { let h = 7; for (const ch of String(seed) + k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COM_SUP[h % COM_SUP.length].n; }
@@ -4222,7 +4222,7 @@ renderMatch = function () { if (MS && MS.m && MS.m.clock === 0 && MS.m.half === 
 
 function msx() { return (S.msx = S.msx || { hl: 'completo', rep: true }); }
 const ARB_N = ['Rui Tavares', 'Nuno Pacheco', 'Hugo Matos', 'Paulo Cerqueira', 'Joel Barradas', 'Vítor Pimentel', 'Sérgio Lobato', 'Tiago Arruda', 'Ricardo Faia', 'Marco Valente', 'Luís Brandão', 'André Seixas'];
-function mdArb(H, A) { const h = hashS(H.id + A.id + S.season + '-' + S.week) >>> 0; return [ARB_N[h % ARB_N.length], ARB_N[(h >> 4) % ARB_N.length === h % ARB_N.length ? ((h >> 4) + 1) % ARB_N.length : (h >> 4) % ARB_N.length]]; }
+function mdArb(H, A) { const h = hashS(H.id + A.id + S.season + '-' + S.week) >>> 0; return [ARB_N[h % ARB_N.length], ARB_N[(h >>> 4) % ARB_N.length === h % ARB_N.length ? ((h >>> 4) + 1) % ARB_N.length : (h >>> 4) % ARB_N.length]]; }
 function mdSheet(club, user) {
   let L; try { L = user ? myLineup() : pickLineup(club, 'sen'); } catch (e) { L = null; }
   if (!L) return '';
