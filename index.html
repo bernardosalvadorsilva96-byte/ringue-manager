@@ -388,6 +388,7 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 .hlff{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(10,14,21,.8);border:1px solid #3a4a60;color:#e8b44a;padding:3px 12px;border-radius:12px;font-size:12px;pointer-events:none}
 .pstrip{display:flex;gap:4px;overflow-x:auto;margin-top:8px;padding:6px;background:#0e141d;border:1px solid #1f2935;border-radius:10px}.psc{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px;border-radius:8px;background:#141c27;opacity:.75}.psc.on{opacity:1;background:#18222f}.psc small{color:#8b98a9;font-size:10px}.psc b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}.psc em{font-style:normal;font-weight:700;background:#26313f;border-radius:6px;padding:0 6px}.psc em.hi{background:#1e5a2c;color:#b6ffc6}.psc em.lo{background:#5a1e22;color:#ffc0c4}.psep{width:2px;background:#2a3442;margin:0 4px}
 .msgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rad{display:block;padding:8px;border:1px solid #243040;border-radius:8px;margin-bottom:6px;cursor:pointer}.rad small{display:block;color:#8b98a9;margin-left:22px}
+.g3diag{margin-top:8px;padding:8px 12px;border:1px solid #5a1e22;background:#2a1013;color:#ffc0c4;border-radius:8px;font-size:12px}.g3diag small{color:#e7a7ad;word-break:break-all}.g3diag .btn{margin-top:6px}
 </style></head><body><div id="app"></div><script>
 void 0,
 /**
@@ -3729,6 +3730,13 @@ renderMatch = function () {
   document.querySelectorAll('[data-cam]').forEach((b) => (b.onclick = () => { S.cam3 = b.dataset.cam; MS.cx = null; FLOOR = null; document.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('on', x === b)); sizeCanvas(); }));
   sizeCanvas();
 };
+// compatibilidade com Safari/iPadOS antigos (sem roundRect no canvas 2D)
+(function () {
+  const rr = function (x, y, w, h, r) { r = Array.isArray(r) ? r[0] : r || 0; if (typeof r === 'object') r = r.x || 0; r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.lineTo(x + w - r, y); this.quadraticCurveTo(x + w, y, x + w, y + r); this.lineTo(x + w, y + h - r); this.quadraticCurveTo(x + w, y + h, x + w - r, y + h); this.lineTo(x + r, y + h); this.quadraticCurveTo(x, y + h, x, y + h - r); this.lineTo(x, y + r); this.quadraticCurveTo(x, y, x + r, y); this.closePath(); return this; };
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = rr;
+  if (typeof Path2D !== 'undefined' && !Path2D.prototype.roundRect) Path2D.prototype.roundRect = rr;
+})();
+const G3_TOUCH = (typeof window !== 'undefined') && ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || (/Macintosh|iPad|iPhone/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 // =================== MOTOR GRÁFICO 3D (WebGL / three.js) ===================
 // Pavilhão completo em 3D: ringue de madeira envernizada com cantos arredondados, tabelas com publicidade,
 // balizas com rede, bancadas com público, luzes com sombras, atletas articulados e animados (patinagem, remate).
@@ -3740,7 +3748,7 @@ function g3Tex(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE
 const g3P = (x, y, h) => new THREE.Vector3(x - 20, h || 0, 10 - y);
 
 function g3FloorTex(home, piso) {
-  const W = 2048, H = 1024, k = W / 40; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const W = G3_TOUCH ? 1536 : 2048, H = W / 2, k = W / 40; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   let s = 3; const R = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const tones = ['#c4915a', '#bd8a52', '#c99a63', '#b7834c', '#cf9f68', '#c08d56', '#b98650'];
   const ph = k * 0.09; const claro = piso === 'claro' || piso === 'cinza';
@@ -3782,7 +3790,7 @@ function g3Build(m, cols) {
   const home = cols[0][0], away = cols[1][0];
   // luzes do pavilhão
   S3.add(new THREE.HemisphereLight(0xe6eeff, 0x3a2a18, 0.62));
-  const sun = new THREE.DirectionalLight(0xfff6e8, 1.35); sun.position.set(6, 24, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 14, bottom: -14, near: 5, far: 60 }); sun.shadow.bias = -0.0005; sun.shadow.radius = 3; S3.add(sun);
+  const sun = new THREE.DirectionalLight(0xfff6e8, 1.35); sun.position.set(6, 24, 10); sun.castShadow = true; sun.shadow.mapSize.set(G3_TOUCH ? 1024 : 2048, G3_TOUCH ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 14, bottom: -14, near: 5, far: 60 }); sun.shadow.bias = -0.0005; sun.shadow.radius = 3; S3.add(sun);
   for (const x of [-12, 0, 12]) { const pl = new THREE.PointLight(0xfff2dc, 0.55, 40, 1.4); pl.position.set(x, 11, 2); S3.add(pl); }
   { const room = new THREE.Scene(); const rm = new THREE.Mesh(new THREE.BoxGeometry(80, 24, 50), new THREE.MeshBasicMaterial({ color: 0x1a2130, side: THREE.BackSide })); room.add(rm);
     for (let x = -24; x <= 24; x += 8) for (let z = -15; z <= 15; z += 10) { const l = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.4), new THREE.MeshBasicMaterial({ color: 0xffffff })); l.rotation.x = Math.PI / 2; l.position.set(x, 11.5, z); room.add(l); }
@@ -4034,7 +4042,7 @@ function g3Ensure(m) {
   if (!g3Supported()) return false;
   const T = m.T; const spA = [clubSpons(T[0].name), clubSpons(T[1].name)]; const clash = colDist(T[0].c1, T[1].c1) < 120; const cols = [[T[0].c1, T[0].c2], clash ? [T[1].c2, T[1].c1] : [T[1].c1, T[1].c2]];
   const key = T[0].name + '|' + T[1].name + '|' + cols[1][0] + '|' + (S.piso || 'madeira') + '|' + JSON.stringify(spA);
-  if (!G3) { try { const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.useLegacyLights = true; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace; r.domElement.id = 'cv3'; r.domElement.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); S.cam3 = '2d'; S.gq = 'baixa'; toast('O 3D ficou sem memória neste aparelho — a mudar para 2D (gráficos em baixa).'); try { r.domElement.remove(); } catch (e) {} }); G3 = { r, cam: new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 200) }; } catch (e) { G3 = { fail: true }; return false; } }
+  if (!G3) { try { const r = new THREE.WebGLRenderer({ antialias: !G3_TOUCH, powerPreference: G3_TOUCH ? 'default' : 'high-performance' }); r.useLegacyLights = true; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace; r.domElement.id = 'cv3'; r.domElement.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); S.cam3 = '2d'; S.gq = 'baixa'; toast('O 3D ficou sem memória neste aparelho — a mudar para 2D (gráficos em baixa).'); try { r.domElement.remove(); } catch (e) {} }); G3 = { r, cam: new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 200) }; } catch (e) { G3 = { fail: true }; return false; } }
   G3.spByC1 = { [cols[0][0]]: spA[0], [cols[1][0]]: spA[1] };
   if (G3.key !== key) { G3.kt = {}; if (G3.scene) G3.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); G3.mats = {}; G3.nt = {}; Object.assign(G3, g3Build(m, cols)); G3.key = key; G3.rigs = new Map(); G3.cols = cols; G3.cpos = null; }
   const host = $('#cv') && $('#cv').parentElement; if (host && G3.r.domElement.parentElement !== host) { G3.r.domElement.style.position = 'absolute'; host.insertBefore(G3.r.domElement, $('#cv')); G3.lastW = null; }
@@ -4042,7 +4050,7 @@ function g3Ensure(m) {
 }
 function g3Size() {
   if (!G3 || G3.fail || !G3.r) return; const cv = $('#cv'); if (!cv) return; const w = parseFloat(cv.style.width), h = parseFloat(cv.style.height); if (!w || !h) return;
-  G3.r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); G3.r.setSize(w, h, true); G3.cam.aspect = w / h; G3.cam.updateProjectionMatrix();
+  G3.r.setPixelRatio(Math.min(G3_TOUCH ? 1.5 : 2, window.devicePixelRatio || 1)); G3.r.setSize(w, h, true); G3.cam.aspect = w / h; G3.cam.updateProjectionMatrix();
   Object.assign(G3.r.domElement.style, { position: 'absolute', left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', borderRadius: getComputedStyle(cv).borderRadius });
 }
 function g3Render(m) {
@@ -4312,6 +4320,7 @@ loop = function (t) {
   try { _loopJ(t); } catch (err) {
     console.error(err); MS.errN = (MS.errN || 0) + 1;
     const g3 = /g3|THREE|WebGL/i.test(String(err && err.stack) + String(err && err.message));
+    S.g3err = String((err && err.message) || err).slice(0, 160) + ' @ ' + String((err && err.stack) || '').split('\n').slice(0, 2).join(' ').slice(0, 160); try { save(); } catch (e4) {} g3Diag();
     if (!MS.errShown) { MS.errShown = true; toast((g3 ? 'O 3D falhou neste aparelho — a mudar para 2D. ' : 'Erro no jogo: ') + (err && err.message ? err.message.slice(0, 120) : '')); }
     if (g3 || MS.errN > 3) { S.cam3 = '2d'; try { if (G3 && G3.r) G3.r.domElement.remove(); } catch (e2) {} try { sizeCanvas(); } catch (e3) {} }
     if (MS) { MS.speed = sp; cancelAnimationFrame(MS.raf); MS.raf = requestAnimationFrame(loop); }
@@ -4344,8 +4353,17 @@ renderMatch = function () {
   const cyc = ['completo', 'resumo', 'decisivos'];
   $('#bHL').onclick = () => { const X = msx(); X.hl = cyc[(cyc.indexOf(X.hl) + 1) % 3]; save(); $('#bHL').textContent = '⏩ ' + HL[X.hl][0]; toast('Melhores momentos: ' + HL[X.hl][0]); };
   $('#bMS').onclick = matchSettings;
+  if (S.g3err) setTimeout(g3Diag, 50);
   MS.gN = MS.gN || 0; MS.rpN = (MS.replays || []).length; MS.hlG = MS.m.goals.length; pStrip(MS.m);
 };
+
+// diagnóstico do 3D sempre visível quando falha (para se poder fotografar e corrigir)
+function g3Diag() {
+  const rb = document.querySelector('.rinkbox'); if (!rb || !S.g3err) return; let d = document.getElementById('g3diag');
+  if (!d) { rb.insertAdjacentHTML('beforeend', '<div id="g3diag" class="g3diag"></div>'); d = document.getElementById('g3diag'); }
+  d.innerHTML = `<b>3D desligado neste aparelho</b> — a mostrar em 2D.<br><small>${esc(S.g3err)}</small><br><small>${esc(navigator.userAgent.slice(0, 140))}</small> <button class="btn" id="g3retry">Tentar 3D outra vez</button>`;
+  document.getElementById('g3retry').onclick = () => { S.g3err = null; S.cam3 = 'auto'; S.gq = 'baixa'; save(); if (MS) { MS.errShown = false; MS.errN = 0; } try { G3 = null; } catch (e) {} renderMatch(); };
+}
 // ===== Ringue Manager — lógica de carreira + interface =====
 const KEY = 'ringue-manager-v1';
 let S = null;
