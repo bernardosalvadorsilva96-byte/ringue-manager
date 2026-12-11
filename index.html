@@ -389,6 +389,8 @@ main.page{max-width:1320px;width:100%;margin:0;padding:20px 22px 40px}
 .pstrip{display:flex;gap:4px;overflow-x:auto;margin-top:8px;padding:6px;background:#0e141d;border:1px solid #1f2935;border-radius:10px}.psc{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px;border-radius:8px;background:#141c27;opacity:.75}.psc.on{opacity:1;background:#18222f}.psc small{color:#8b98a9;font-size:10px}.psc b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}.psc em{font-style:normal;font-weight:700;background:#26313f;border-radius:6px;padding:0 6px}.psc em.hi{background:#1e5a2c;color:#b6ffc6}.psc em.lo{background:#5a1e22;color:#ffc0c4}.psep{width:2px;background:#2a3442;margin:0 4px}
 .msgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rad{display:block;padding:8px;border:1px solid #243040;border-radius:8px;margin-bottom:6px;cursor:pointer}.rad small{display:block;color:#8b98a9;margin-left:22px}
 .g3diag{margin-top:8px;padding:8px 12px;border:1px solid #5a1e22;background:#2a1013;color:#ffc0c4;border-radius:8px;font-size:12px}.g3diag small{color:#e7a7ad;word-break:break-all}.g3diag .btn{margin-top:6px}
+.oread{margin-top:10px;padding-top:8px;border-top:1px solid #243040}.oread .btn{margin-top:4px}
+.card.lines select{max-width:100%}
 </style></head><body><div id="app"></div><script>
 void 0,
 /**
@@ -448,6 +450,8 @@ class Match {
     this.st = [0, 1].map(() => ({ shots: 0, on: 0, fouls: 0, blue: 0, red: 0, poss: 0, saves: 0, pen: 0, ld: 0 }));
     this.ps = {}; this.fit = {}; this.marks = {}; this.act = null; this.tr = null; this.tag = null; this.shots = [];
     this.T = [this.mkTeam(home, 0), this.mkTeam(away, 1)];
+    // defesa mista: zona, com marcação individual ao jogador de campo mais forte do adversário
+    for (const T of this.T) if (T.tac.def === 'mista' && !T.tac.mark) { const O = this.T[1 - T.side]; const best = O.rink.map((e) => e.p).concat(O.bench || []).filter((p) => p.pos !== 'GR').sort((a, b) => ovr(b) - ovr(a))[0]; if (best) T.markAuto = best.id; }
     this.ball = { x: 20, y: 10, owner: null, fl: null, lastTeam: 0, lastPass: null, lpT: -99 };
     this.pause = 0; this.pending = null; this.banner = null; this.subT = 0; this.possClock = 0;
     this.firstKO = this.rng() < 0.5 ? 0 : 1;
@@ -474,7 +478,7 @@ class Match {
   W(side, u, v) { return this.dir(side) === 1 ? [u, v] : [RK.W - u, RK.H - v]; }
   U(side, x, y) { return this.dir(side) === 1 ? [x, y] : [RK.W - x, RK.H - y]; }
   goalOf(side) { return this.dir(side) === 1 ? [RK.W - RK.GL, RK.H / 2] : [RK.GL, RK.H / 2]; } // goal this side attacks
-  eff(e, k) { const p = e.p || e; const f = this.fit[p.id] ?? 100; const bo = e.side != null && this.T ? this.T[e.side].boost || 0 : 0; const mk = e.side != null && this.T && this.T[1 - e.side].tac.mark === p.id && k !== 'def' ? 0.88 : 1; return (55 + (p.attrs[k] - 55) * 0.62) * (0.72 + 0.28 * f / 100) * (0.96 + (p.morale ?? 50) / 1250) * (1 + bo) * mk; }
+  eff(e, k) { const p = e.p || e; const f = this.fit[p.id] ?? 100; const bo = e.side != null && this.T ? this.T[e.side].boost || 0 : 0; const mk = e.side != null && this.T && (this.T[1 - e.side].tac.mark || this.T[1 - e.side].markAuto) === p.id && k !== 'def' ? 0.88 : 1; return (55 + (p.attrs[k] - 55) * 0.62) * (0.72 + 0.28 * f / 100) * (0.96 + (p.morale ?? 50) / 1250) * (1 + bo) * mk; }
   fam(T, k) { const f = T.tac.fam; return f ? ((f[k] ?? 50) - 50) / 100 : 0; }
   shoutOf(T) { return T.shout && T.shout.t > 0 ? T.shout.type : ''; }
   shoutCmd(side, type) { const T = this.T[side]; T.shout = { type, t: 150 }; const L = { pressao: 'pressionar alto', segurar: 'segurar a bola', rematar: 'rematar mais', bloqueios: 'procurar bloqueios', calma: 'calma, sem faltas' }; this.log('Indicação do banco (' + T.short + '): ' + L[type], 'info', side); }
@@ -555,7 +559,9 @@ class Match {
     const f = this.field(T); if (!f.length) return;
     const tired = f.filter((e) => e !== this.ball.owner).sort((a, b) => this.fit[a.p.id] - this.fit[b.p.id])[0];
     if (!tired || this.fit[tired.p.id] > 72) return;
-    const cand = T.bench.filter((p) => p.pos !== 'GR' && !T.expelled[p.id] && this.fit[p.id] > this.fit[tired.p.id] + 12).sort((a, b) => ovr(b) * this.fit[b.id] - ovr(a) * this.fit[a.id])[0];
+    const LN = T.user && T.tac.lines ? T.tac.lines : null; const lid = LN && (LN[tired.p.id] || Object.keys(LN).find((k) => LN[k] === tired.p.id));
+    const pref = lid ? T.bench.find((p) => p.id === lid && !T.expelled[p.id] && this.fit[p.id] > this.fit[tired.p.id] + 8) : null;
+    const cand = pref || T.bench.filter((p) => p.pos !== 'GR' && !T.expelled[p.id] && this.fit[p.id] > this.fit[tired.p.id] + 12).sort((a, b) => ovr(b) * this.fit[b.id] - ovr(a) * this.fit[a.id])[0];
     if (cand) this.doSub(T, tired, cand, !!(T.user && T.tac.auto) && false);
   }
   doSub(T, e, p, quiet) {
@@ -676,7 +682,7 @@ class Match {
     const sh = clamp((bv - 10) * 0.4, -3.2, 3.2); // basculação: o bloco inteiro desliza para o lado da bola
     const recover = this.tr && this.tr.side !== T.side;
     const under = this.ppState(T) === 'up';
-    if (recover || under || T.tac.def === 'zona' || !of.length) {
+    if (recover || under || T.tac.def === 'zona' || T.tac.def === 'mista' || !of.length) {
       // zona: caixa (4), triângulo em inferioridade (3) ou recuo em transição defensiva
       if (recover && car && f.length >= 2) {
         const [cu, cv] = this.U(T.side, car.x, car.y); const near = f.slice().sort((a1, c1) => hyp(a1.x, a1.y, car.x, car.y) - hyp(c1.x, c1.y, car.x, car.y))[0];
@@ -792,8 +798,8 @@ class Match {
     const pp = this.ppState(T) === 'pp';
     if (opp && od < 1.5 && !(freed && opp === a.on)) {
       const opr = this.shoutOf(O) === 'pressao' ? 2 : O.tac.press;
-      const pSteal = clamp((0.055 + (this.eff(opp, 'def') - this.eff(c, 'tec')) / 420 + opr * 0.015) * (1 + this.fam(O, 'def') * 0.4), 0.02, 0.17);
-      const [ou] = this.U(c.side, c.x, c.y); const pFoul = (0.0145 + opr * 0.004) * (ou > 31 ? 0.14 : 1) * (this.shoutOf(O) === 'calma' ? 0.55 : 1);
+      const hd = [0.85, 1, 1.15][O.tac.hard ?? 1]; const pSteal = clamp((0.055 + (this.eff(opp, 'def') - this.eff(c, 'tec')) / 420 + opr * 0.015) * (1 + this.fam(O, 'def') * 0.4) * hd, 0.02, 0.19);
+      const [ou] = this.U(c.side, c.x, c.y); const pFoul = (0.0145 + opr * 0.004) * (ou > 31 ? 0.14 : 1) * (this.shoutOf(O) === 'calma' ? 0.55 : 1) * [0.65, 1, 1.32][O.tac.hard ?? 1];
       const r = this.rng();
       if (r < pFoul) { this.foul(opp, c); return; }
       if (r < pFoul + pSteal) { this.give(opp); if (this.rng() < 0.25) this.log(sn(opp.p) + ' recupera a bola', 'chance', opp.side); return; }
@@ -882,7 +888,7 @@ class Match {
       a.set = true; a.hold = 1.4;
       const D = this.T[1 - a.side];
       // troca de marcação (defesa H-H): o defensor do bloqueador troca para o jogador libertado
-      if (D.tac.def !== 'zona' && this.marks[D.side]) {
+      if (D.tac.def !== 'zona' && D.tac.def !== 'mista' && this.marks[D.side]) {
         const m = this.marks[D.side]; const dBy = [...m.keys()].find((k) => m.get(k) === a.by);
         const tgt = a.type === 'BD' ? own : a.free;
         const pSw = 0.3 + this.eff(a.on, 'dec') / 300 + (dBy ? this.eff(dBy, 'dec') / 400 : 0);
@@ -973,7 +979,7 @@ class Match {
     const [au, av] = this.U(att.side, att.x, att.y);
     const inArea = au > RK.W - RK.GL - RK.AD && Math.abs(av - 10) < RK.AW / 2;
     const r = this.rng();
-    let card = r < 0.005 ? 'red' : r < 0.07 ? 'blue' : '';
+    const hc = [0.6, 1, 1.4][D.tac.hard ?? 1]; let card = r < 0.005 * hc ? 'red' : r < 0.07 * hc ? 'blue' : '';
     let txt = 'Falta de ' + sn(def.p) + ' sobre ' + sn(att.p);
     if (card) {
       this.ps[def.p.id].card = card; this.st[D.side][card]++;
@@ -4364,6 +4370,44 @@ function g3Diag() {
   d.innerHTML = `<b>3D desligado neste aparelho</b> — a mostrar em 2D.<br><small>${esc(S.g3err)}</small><br><small>${esc(navigator.userAgent.slice(0, 140))}</small> <button class="btn" id="g3retry">Tentar 3D outra vez</button>`;
   document.getElementById('g3retry').onclick = () => { S.g3err = null; S.cam3 = 'auto'; S.gq = 'baixa'; save(); if (MS) { MS.errShown = false; MS.errN = 0; } try { G3 = null; } catch (e) {} renderMatch(); };
 }
+
+// ---------- linhas: substituto definido para cada posição (inspirado no MeuHóquei Manager) ----------
+const _tabTaticaJ = tabTatica;
+tabTatica = function () {
+  _tabTaticaJ();
+  let L; try { L = myLineup(); } catch (e) { return; } if (!L) return;
+  const t = S.tac; t.lines = t.lines || {};
+  const tit = L.tit.map(P).filter((p) => p && p.pos !== 'GR'), sup = L.sup.map(P).filter((p) => p && p.pos !== 'GR');
+  for (const k of Object.keys(t.lines)) if (!L.tit.includes(k) || !L.sup.includes(t.lines[k])) delete t.lines[k];
+  const used = (id, me_) => Object.entries(t.lines).some(([k, v]) => v === id && k !== me_);
+  const box = `<div class="card lines"><h3>Linhas de substituição</h3><p class="muted small">Escolhe quem entra para cada titular quando ele cansar. Com «Rotações automáticas» ligadas, o jogo respeita estas linhas; sem linha definida, entra o suplente mais fresco.</p>
+   ${tit.length ? `<table class="tbl"><thead><tr><th>Titular</th><th></th><th>Entra</th></tr></thead><tbody>${tit.map((p) => `<tr><td>${avatar(p, 24)} ${esc(p.name)} <span class="pos ${p.pos}">${PS(p.pos)}</span></td><td>⇄</td><td><select data-ln="${p.id}"><option value="">— automático —</option>${sup.map((q) => `<option value="${q.id}" ${t.lines[p.id] === q.id ? 'selected' : ''} ${used(q.id, p.id) ? 'disabled' : ''}>${esc(q.name)} (${PS(q.pos)} · ${ovr(q)})</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Define primeiro os titulares.</p>'}</div>`;
+  $('#main').insertAdjacentHTML('beforeend', box);
+  document.querySelectorAll('[data-ln]').forEach((s2) => (s2.onchange = () => { if (s2.value) t.lines[s2.dataset.ln] = s2.value; else delete t.lines[s2.dataset.ln]; save(); tabTatica(); }));
+};
+
+// ---------- adjunto: lê a tática do adversário e sugere resposta ----------
+function oppRead(opp) {
+  let T; try { T = teamFor(opp, 'sen', false); } catch (e) { return null; } const t = T.tac || {};
+  const st = []; const sug = {};
+  if (t.press === 2) { st.push('pressiona alto em todo o ringue'); sug.press = 0; sug.blk = 2; } else if (t.press === 0) { st.push('espera no meio-ringue'); sug.press = 2; } else st.push('pressão média');
+  if (t.def === 'zona') { st.push('defende à zona'); sug.form = '3-1'; } else if (t.def === 'mista') { st.push('defende em mista, com marcação ao nosso melhor jogador'); sug.blk = 2; } else { st.push('defende homem a homem com trocas'); sug.blk = 2; }
+  if ((t.hard ?? 1) === 2) { st.push('é uma equipa dura, faz muitas faltas'); sug.hard = 0; } else if ((t.hard ?? 1) === 0) st.push('joga limpo, com poucas faltas');
+  if (t.ment === 1) { st.push('ataca com muita gente'); sug.ment = 0; }
+  const diff = strength(me()) - strength(opp); if (diff < -5) { sug.ment = -1; sug.def = 'zona'; } else if (diff > 5) sug.ment = 1;
+  const nm = { press: { 0: 'pressão baixa', 1: 'pressão média', 2: 'pressão alta' }, blk: { 2: 'muitos bloqueios' }, form: { '3-1': 'sistema 3-1 contra a zona' }, hard: { 0: 'dureza leve (eles provocam faltas)' }, ment: { '-1': 'mentalidade defensiva', 0: 'mentalidade equilibrada', 1: 'mentalidade ofensiva' }, def: { zona: 'defesa à zona' } };
+  const txt = Object.entries(sug).map(([k, v]) => (nm[k] && nm[k][v]) || '').filter(Boolean);
+  return { st, sug, txt, form: t.form };
+}
+const _matchDayJ2 = matchDay;
+matchDay = function (kind) {
+  _matchDayJ2(kind);
+  const col = document.querySelectorAll('.balx .bcol')[1]; if (!col) return;
+  let opp; try { const f = kind === 'lg' ? userFixture() : null; opp = f ? C(f[0] === S.clubId ? f[1] : f[0]) : null; } catch (e) {}
+  if (!opp) return; const R = oppRead(opp); if (!R) return;
+  col.insertAdjacentHTML('beforeend', `<div class="oread"><b>Como joga o ${esc(opp.short)}</b><p class="small">Sistema ${esc(FORM_PT[R.form] || R.form || '—')}; ${R.st.map(esc).join('; ')}.</p>${R.txt.length ? `<p class="small">Sugestão: ${R.txt.map(esc).join(', ')}.</p><button class="btn" id="bSug">Aplicar sugestão</button>` : ''}</div>`);
+  const b = $('#bSug'); if (b) b.onclick = () => { Object.assign(S.tac, R.sug); save(); b.textContent = '✔ Tática ajustada'; b.disabled = true; toast('Tática ajustada à sugestão do adjunto'); };
+};
 // ===== Ringue Manager — lógica de carreira + interface =====
 const KEY = 'ringue-manager-v1';
 let S = null;
@@ -4458,7 +4502,7 @@ function myLineup() { if (!validLineup(S.lineup)) S.lineup = pickLineup(me(), 's
 function teamFor(club, tier, user) {
   const L = user ? myLineup() : pickLineup(club, tier);
   const ids = [...L.tit, ...L.sup]; const sqd = ids.map(P);
-  const hh = hashS(club.id); const tac = user ? S.tac : { form: club.form || 'losango', ment: 0, press: club.rep >= 78 ? 2 : 1, auto: true, def: hh % 5 === 0 ? 'zona' : 'hxh', pp: hh % 2 ? 'quadrado' : 'losango', blk: 1 };
+  const hh = hashS(club.id); const tac = user ? S.tac : { form: club.form || 'losango', ment: 0, press: club.rep >= 78 ? 2 : 1, auto: true, def: hh % 5 === 0 ? 'zona' : hh % 7 === 0 ? 'mista' : 'hxh', hard: (hh >>> 3) % 3, pp: hh % 2 ? 'quadrado' : 'losango', blk: 1 };
   return { name: club.name, short: club.short, c1: club.c1, c2: club.c2, tac: user ? coachTac(Object.assign({}, tac)) : Object.assign({}, tac), user, squad: sqd };
 }
 
@@ -4817,10 +4861,11 @@ function tabTatica() {
   const st = (id) => (L.tit.includes(id) ? 'tit' : L.sup.includes(id) ? 'sup' : 'nao');
   const nT = L.tit.length, nC = L.tit.length + L.sup.length;
   $('#main').innerHTML = `<div class="grid2"><div class="card"><h3>Sistema</h3><div class="forms">${FORMS.map((f) => `<button class="fbtn ${t.form === f || FORM_PT[t.form] === FORM_PT[f] ? 'on' : ''}" data-f="${f}">${formSVG(f)}<b>${FORM_PT[f]}</b></button>`).join('')}</div>
-   <h3>Defesa</h3><div class="seg" id="sD">${[['hxh', 'Homem a homem com trocas'], ['zona', 'Zona']].map(([v, n]) => `<button data-v="${v}" class="${(t.def || 'hxh') === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+   <h3>Defesa</h3><div class="seg" id="sD">${[['hxh', 'Homem a homem com trocas'], ['zona', 'Zona'], ['mista', 'Mista (zona + marcação ao melhor)']].map(([v, n]) => `<button data-v="${v}" class="${(t.def || 'hxh') === v ? 'on' : ''}">${n}</button>`).join('')}</div>
    <h3>Power play (4x3)</h3><div class="seg" id="sPP">${[['quadrado', 'Quadrado'], ['losango', 'Losango']].map(([v, n]) => `<button data-v="${v}" class="${(t.pp || 'quadrado') === v ? 'on' : ''}">${n}</button>`).join('')}</div>
    <h3>Bloqueios e movimentos (BD, BI, banda)</h3><div class="seg" id="sB">${[[0, 'Poucos'], [1, 'Normal'], [2, 'Muitos']].map(([v, n]) => `<button data-v="${v}" class="${(t.blk ?? 1) === v ? 'on' : ''}">${n}</button>`).join('')}</div>
    <h3>Mentalidade</h3><div class="seg" id="sM">${[[-1, 'Defensiva'], [0, 'Equilibrada'], [1, 'Ofensiva']].map(([v, n]) => `<button data-v="${v}" class="${t.ment === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+   <h3>Dureza</h3><div class="seg" id="sH">${[[0, 'Leve (poucas faltas)'], [1, 'Normal'], [2, 'Dura (mais recuperações, mais faltas e cartões)']].map(([v, n]) => `<button data-v="${v}" class="${(t.hard ?? 1) === v ? 'on' : ''}">${n}</button>`).join('')}</div>
    <h3>Pressão</h3><div class="seg" id="sP">${[[0, 'Baixa (meio-ringue)'], [1, 'Média'], [2, 'Alta (todo o ringue)']].map(([v, n]) => `<button data-v="${v}" class="${t.press === v ? 'on' : ''}">${n}</button>`).join('')}</div>
    <label class="chk"><input type="checkbox" id="cAuto" ${t.auto ? 'checked' : ''}> Rotações automáticas (troca jogadores cansados durante o jogo)</label>
    <p class="muted small">Sistemas segundo o modelo de jogo do SAB: 2-2 com passe e corte no corredor («duplo zero»); 3-1 com pivô na zona 5; 1-2-1 com alas nas zonas 10/3; 2-1-1 com jogador interior a sair da zona 7; «zona 4» com ligação no canto e bloqueios encadeados. Ações: bloqueio direto com continuação ou pop para a zona 3, bloqueio indireto que liberta um colega na zona 5, banda Z4→Z7→2.º poste. A defesa H-H troca de marcação nos bloqueios; em inferioridade fecha em triângulo; transições 2x1/3x2 são detetadas automaticamente. Pressão alta recupera mais bolas mas cansa mais e faz mais faltas. Com 10 faltas de equipa, o adversário tem livre direto.</p></div>
@@ -4833,6 +4878,7 @@ function tabTatica() {
   $('#sP').onclick = (e) => { const b = e.target.closest('button'); if (b) { t.press = +b.dataset.v; save(); tabTatica(); } };
   $('#cAuto').onchange = (e) => { t.auto = e.target.checked; save(); };
   $('#sD').onclick = (e) => { const b = e.target.closest('button'); if (b) { t.def = b.dataset.v; save(); tabTatica(); } };
+  $('#sH').onclick = (e) => { const b = e.target.closest('button'); if (b) { t.hard = +b.dataset.v; save(); tabTatica(); } };
   $('#sPP').onclick = (e) => { const b = e.target.closest('button'); if (b) { t.pp = b.dataset.v; save(); tabTatica(); } };
   $('#sB').onclick = (e) => { const b = e.target.closest('button'); if (b) { t.blk = +b.dataset.v; save(); tabTatica(); } };
   $('#bAuto').onclick = () => { S.lineup = pickLineup(club, 'sen'); save(); tabTatica(); };
@@ -5122,19 +5168,20 @@ function panel(force) {
     const used = [...TT.rink.map((e) => e.p), ...TT.bench, ...TT.susp.map((s) => s.p)].filter((p) => m.ps[p.id].sec >= 1).length;
     const tog = `<div class="seg" id="jT">${m.T.map((X, i) => `<button data-j="${i}" class="${js === i ? 'on' : ''}">${esc(X.short)}${i === MS.side ? ' (nós)' : ''}</button>`).join('')}</div>`;
     if (force || !$('#jBody') || MS.jtR !== js) { el.innerHTML = tog + '<div id="jBody"></div>'; MS.jtR = js; el.querySelectorAll('[data-j]').forEach((b) => (b.onclick = () => { MS.jt = +b.dataset.j; panel(true); })); }
-    $('#jBody').innerHTML = `<p class="muted small">${esc(TT.name)} · ${esc(MS.coach[js].replace(/<[^>]+>/g, ''))} · sistema ${esc(FORM_PT[TT.tac.form] || TT.tac.form)} · defesa ${TT.tac.def === 'zona' ? 'à zona' : 'H-H'} · ${used} jogadores utilizados${TT.pulled ? ' · <b>sem GR (5x4)</b>' : ''}</p>
+    $('#jBody').innerHTML = `<p class="muted small">${esc(TT.name)} · ${esc(MS.coach[js].replace(/<[^>]+>/g, ''))} · sistema ${esc(FORM_PT[TT.tac.form] || TT.tac.form)} · defesa ${TT.tac.def === 'mista' ? 'mista' : TT.tac.def === 'zona' ? 'à zona' : 'H-H'} · ${used} jogadores utilizados${TT.pulled ? ' · <b>sem GR (5x4)</b>' : ''}</p>
       <h4>No ringue</h4><table class="tbl">${TT.rink.map((e) => line(e.p, true)).join('')}</table><h4>Banco</h4><table class="tbl">${TT.bench.map((p) => line(p, false)).join('')}</table>${TT.susp.length ? `<p class="blue small">Suspensos: ${TT.susp.map((s) => esc(sn(s.p)) + ' (' + Math.ceil(s.left) + 's)').join(', ')}</p>` : ''}`;
     el.querySelectorAll('[data-o]').forEach((s) => (s.onchange = () => { if (s.value) { m.sub(MS.side, s.dataset.o, s.value); panel(true); } }));
     return;
   }
   if (MS.tab === 'tac') {
     const t = T.tac;
-    el.innerHTML = `<h4>Sistema</h4><div class="seg" id="xF">${FORMS.map((f) => `<button data-v="${f}" class="${t.form === f ? 'on' : ''}">${f === 'zona4' ? 'Zona 4' : f}</button>`).join('')}</div><h4>Defesa</h4><div class="seg" id="xD">${[['hxh', 'H-H'], ['zona', 'Zona']].map(([v, n]) => `<button data-v="${v}" class="${(t.def || 'hxh') === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+    el.innerHTML = `<h4>Sistema</h4><div class="seg" id="xF">${FORMS.map((f) => `<button data-v="${f}" class="${t.form === f ? 'on' : ''}">${f === 'zona4' ? 'Zona 4' : f}</button>`).join('')}</div><h4>Defesa</h4><div class="seg" id="xD">${[['hxh', 'H-H'], ['zona', 'Zona'], ['mista', 'Mista']].map(([v, n]) => `<button data-v="${v}" class="${(t.def || 'hxh') === v ? 'on' : ''}">${n}</button>`).join('')}</div>
     <h4>Mentalidade</h4><div class="seg" id="xM">${[[-1, 'Defensiva'], [0, 'Equilibrada'], [1, 'Ofensiva']].map(([v, n]) => `<button data-v="${v}" class="${t.ment === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <h4>Dureza</h4><div class="seg" id="xH">${[[0, 'Leve'], [1, 'Normal'], [2, 'Dura']].map(([v, n]) => `<button data-v="${v}" class="${(t.hard ?? 1) === v ? 'on' : ''}">${n}</button>`).join('')}</div>
     <h4>Pressão</h4><div class="seg" id="xP">${[[0, 'Baixa'], [1, 'Média'], [2, 'Alta']].map(([v, n]) => `<button data-v="${v}" class="${t.press === v ? 'on' : ''}">${n}</button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="xA" ${t.auto ? 'checked' : ''}> Rotações automáticas</label>`;
     const seg = (id, k, num) => ($(id).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; t[k] = num ? +b.dataset.v : b.dataset.v; panel(true); });
-    seg('#xF', 'form'); seg('#xD', 'def'); seg('#xM', 'ment', 1); seg('#xP', 'press', 1); $('#xA').onchange = (e) => (t.auto = e.target.checked);
+    seg('#xF', 'form'); seg('#xD', 'def'); seg('#xM', 'ment', 1); seg('#xP', 'press', 1); seg('#xH', 'hard', 1); $('#xA').onchange = (e) => (t.auto = e.target.checked);
   }
 }
 function endMatch() {
