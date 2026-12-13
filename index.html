@@ -561,6 +561,7 @@ kbd{background:#1c2532;border:1px solid #33435a;border-bottom-width:2px;border-r
 .wnhead{display:flex;gap:14px;align-items:center}.wnhead .wnf{font-size:38px}.wnhead .sp{flex:1}
 .wfx{display:grid;grid-template-columns:1fr 70px 1fr;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.88em}.wfx .r{text-align:right}.wfx b{text-align:center}
 @media (max-width:600px){.wncols{grid-template-columns:1fr}}
+.kitrow{display:flex;gap:16px;align-items:center;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}.kitrow .kits{display:flex;align-items:flex-end;gap:4px}
 </style></head><body><div id="app"></div><script>
 void 0,
 /**
@@ -4073,6 +4074,7 @@ function g3KitTex(kind, c1, c2, num, nm, sp, sup) {
   g.fillStyle = c1; g.fillRect(0, 0, W, H);
   // ligeira trama do tecido e sombreado
   for (let y = 0; y < H; y += 2) { g.fillStyle = `rgba(0,0,0,${y % 4 ? 0.03 : 0.0})`; g.fillRect(0, y, W, 1); }
+  if (kind === 'sh' && typeof kitPattern === 'function') kitPattern(g, W, H, c1, acc);
   if (kind === 'so') { g.fillStyle = acc; g.fillRect(0, H * 0.12, W, H * 0.08); g.fillRect(0, H * 0.25, W, H * 0.05); const gr = g.createLinearGradient(0, H * 0.75, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   else {
     // faixas laterais (u=0 e u=0.5 são os lados do corpo)
@@ -5531,6 +5533,72 @@ renderHub = function () {
   try { if (S && S.eu && S.eu.draw && !S.eu.draw.seen && S.phase !== 'pre' && !document.querySelector('.modal')) { S.eu.draw.seen = true; save(); setTimeout(drawShow, 400); } } catch (e) {}
   try { const h = document.querySelector('#main .euhead'); if (h && S.eu && S.eu.draw && !$('#bDraw')) { h.insertAdjacentHTML('beforeend', '<button class="btn small" id="bDraw">🎱 Ver o sorteio</button>'); $('#bDraw').onclick = drawShow; } } catch (e) {}
   return r;
+};
+// ===== Emblemas e equipamentos próprios do jogo (originais, gerados a partir das cores de cada clube) =====
+const CR_SHAPES = [
+  'M4 4h32v20c0 12-8 18-16 22C12 42 4 36 4 24z', // escudo clássico
+  'M4 6q16-6 32 0v18c0 11-7 17-16 21C11 41 4 35 4 24z', // escudo com topo curvo
+  'M20 3a19 19 0 1 1 0 42a19 19 0 1 1 0-42z', // roseta
+  'M4 4h10l3 3h6l3-3h10v19c0 13-8 19-16 23C12 42 4 36 4 23z', // escudo com ameia
+  'M20 2c11 0 17 8 17 21s-6 23-17 23S3 36 3 23 9 2 20 2z', // oval
+];
+const CR_SYM = [
+  (c) => `<path d="M20 9l2.2 4.6 5 .6-3.7 3.4 1 5L20 20.2l-4.5 2.4 1-5-3.7-3.4 5-.6z" fill="${c}"/>`, // estrela
+  (c) => `<path d="M12 21l1.5-9 4 4 2.5-6 2.5 6 4-4 1.5 9z" fill="${c}"/><rect x="12" y="21" width="16" height="2.4" fill="${c}"/>`, // coroa
+  (c) => `<path d="M12 9l12 13M28 9L16 22" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><path d="M10.5 8.5q1.5-2 3 0M26.5 8.5q1.5-2 3 0" stroke="${c}" stroke-width="2" fill="none"/><circle cx="20" cy="23" r="2.4" fill="${c}"/>`, // sticks cruzados e bola
+  (c) => `<circle cx="20" cy="15.5" r="6.5" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="20" cy="15.5" r="2" fill="${c}"/><path d="M20 9v13M13.5 15.5h13M15.4 10.9l9.2 9.2M24.6 10.9l-9.2 9.2" stroke="${c}" stroke-width="1"/>`, // roda de patim
+  (c) => `<path d="M13 22v-8h2v-3h2v3h2v-4h2v4h2v-3h2v3h2v8z" fill="${c}"/>`, // torre
+  (c) => `<path d="M20 8c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z" fill="${c}"/><path d="M20 13c1.6 1.5 2.4 3 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1.4.8-2.9 2.4-4.4z" fill="rgba(0,0,0,.35)"/>`, // chama
+];
+function crPattern(i, a, b) {
+  return [
+    `<rect width="40" height="48" fill="${a}"/>`,
+    `<rect width="40" height="48" fill="${a}"/><rect x="20" width="20" height="48" fill="${b}"/>`,
+    `<rect width="40" height="48" fill="${a}"/><path d="M0 0L40 48H0z" fill="${b}"/>`,
+    `<rect width="40" height="48" fill="${a}"/><rect x="8" width="6" height="48" fill="${b}"/><rect x="20" width="6" height="48" fill="${b}"/><rect x="32" width="6" height="48" fill="${b}"/>`,
+    `<rect width="40" height="48" fill="${a}"/><rect y="25" width="40" height="9" fill="${b}"/>`,
+    `<rect width="40" height="48" fill="${a}"/><path d="M0 30L20 18L40 30V38L20 26L0 38z" fill="${b}"/>`,
+    `<rect width="40" height="48" fill="${a}"/><rect x="20" width="20" height="24" fill="${b}"/><rect y="24" width="20" height="24" fill="${b}"/>`,
+  ][i];
+}
+function crContrast(hex) { const n = parseInt((hex || '#888').slice(1), 16); const r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#111' : '#fff'; }
+badge = function (c, sz = 22) {
+  if (!c) return '';
+  if (c.crest) return `<img class="crest clkc" data-club="${c.id}" src="${c.crest}" style="width:${sz}px;height:${sz}px" alt="">`;
+  const h = hashS(c.id + c.name) >>> 0; const shp = h % CR_SHAPES.length; const pat = (h >>> 3) % 7; const sym = (h >>> 6) % CR_SYM.length; const gold = (h >>> 9) % 3 !== 0;
+  const a = c.c1 || '#888', b = c.c2 || '#fff'; const rim = gold ? '#d8b24a' : '#cfd6e0'; const id = 'cr' + c.id;
+  const ini = (c.short || c.name).replace(/[^A-Za-zÀ-ú0-9 ]/g, '').split(' ')[0].slice(0, 4).toUpperCase();
+  const small = sz < 26; const symCol = gold ? '#f3d77a' : '#ffffff';
+  const path = CR_SHAPES[shp];
+  return `<svg class="crest clkc" data-club="${c.id}" viewBox="0 0 40 48" style="width:${sz * 0.84}px;height:${sz}px"><defs><clipPath id="${id}"><path d="${path}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <g clip-path="url(#${id})">${crPattern(small && pat >= 3 ? pat % 3 : pat, a, b)}<rect width="40" height="48" fill="url(#${id}g)"/></g>
+  <path d="${path}" fill="none" stroke="${rim}" stroke-width="2.6"/>${small ? '' : `<path d="${path}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".8" transform="translate(20 24) scale(.86) translate(-20 -24)"/>`}
+  <g stroke="rgba(0,0,0,.55)" stroke-width=".9" paint-order="stroke">${CR_SYM[sym](symCol)}</g>
+  <text x="20" y="${shp === 2 ? 36 : 37}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="${ini.length > 3 ? 8 : 9.5}" letter-spacing=".3" fill="#fff" stroke="#000" stroke-width="1.6" paint-order="stroke">${esc(ini)}</text></svg>`;
+};
+// ---------- equipamentos: padrão próprio por clube ----------
+const KIT_PATS = ['liso', 'riscas', 'arcos', 'metades', 'faixa', 'banda', 'pinstripes'];
+function kitPatOf(c1, c2) { return KIT_PATS[(hashS(String(c1) + String(c2)) >>> 0) % KIT_PATS.length]; }
+function kitPattern(g, W, H, c1, c2) {
+  const p = kitPatOf(c1, c2); g.save(); g.fillStyle = c2; g.globalAlpha = 0.92;
+  if (p === 'riscas') for (let x = W * 0.06; x < W; x += W * 0.1) g.fillRect(x, 0, W * 0.045, H);
+  else if (p === 'pinstripes') { g.globalAlpha = 0.6; for (let x = 0; x < W; x += W * 0.04) g.fillRect(x, 0, 2, H); }
+  else if (p === 'arcos') for (let y = H * 0.12; y < H; y += H * 0.2) g.fillRect(0, y, W, H * 0.09);
+  else if (p === 'metades') { g.fillRect(W * 0.25, 0, W * 0.25, H); g.fillRect(W * 0.75, 0, W * 0.25, H); }
+  else if (p === 'faixa') g.fillRect(0, H * 0.36, W, H * 0.13);
+  else if (p === 'banda') { for (const o of [0, 0.5]) { g.beginPath(); g.moveTo(W * (o + 0.02), H * 0.05); g.lineTo(W * (o + 0.1), H * 0.05); g.lineTo(W * (o + 0.48), H * 0.95); g.lineTo(W * (o + 0.4), H * 0.95); g.fill(); } }
+  g.restore();
+}
+function kitSVG(c, sz = 70, alt) {
+  const a = alt ? c.c2 : c.c1, b = alt ? c.c1 : c.c2; const p = kitPatOf(c.c1, c.c2); const id = 'k' + c.id + (alt ? 'a' : '');
+  const body = 'M30 8 L42 4 Q50 12 58 4 L70 8 L94 24 L84 42 L74 36 L74 94 L26 94 L26 36 L16 42 L6 24 Z';
+  const pat = { riscas: [32, 44, 56, 68].map((x) => `<rect x="${x - 3}" y="0" width="6" height="100" fill="${b}"/>`).join(''), pinstripes: Array.from({ length: 20 }, (_, i) => `<rect x="${i * 5}" y="0" width="1" height="100" fill="${b}" opacity=".6"/>`).join(''), arcos: [22, 42, 62, 82].map((y) => `<rect x="0" y="${y}" width="100" height="9" fill="${b}"/>`).join(''), metades: `<rect x="50" y="0" width="50" height="100" fill="${b}"/>`, faixa: `<rect x="0" y="44" width="100" height="12" fill="${b}"/>`, banda: `<path d="M20 10 L34 10 L84 100 L70 100 Z" fill="${b}"/>`, liso: '' }[p];
+  return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" class="jersey"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="100" fill="${a}"/>${pat}</g><path d="${body}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><path d="M42 4 Q50 12 58 4 L56 10 Q50 16 44 10 Z" fill="${b}"/><path d="M6 24 L16 42 L20 40 L11 22 Z M94 24 L84 42 L80 40 L89 22 Z" fill="${b}"/></svg>`;
+}
+const _clubModalK = clubModal;
+clubModal = function (id) {
+  _clubModalK(id); const c = C(id); if (!c) return; const box = document.querySelector('.modal .robj') || document.querySelector('.modal .grid3.mini'); if (!box) return;
+  box.insertAdjacentHTML('afterend', `<div class="kitrow">${badge(c, 64)}<div class="kits">${kitSVG(c, 74)}${kitSVG(c, 60, true)}</div><div class="small muted">Emblema e equipamentos do jogo<br>Padrão: ${kitPatOf(c.c1, c.c2)}</div></div>`);
 };
 // ===== Modos de início, visão geral da seleção e emblemas carregados pelo utilizador =====
 const START_MODES = [['club', 'Só clube', 'Treinas um clube. As seleções podem convidar-te mais tarde.'], ['both', 'Clube e seleção', 'Escolhes um clube e uma seleção e treinas os dois.'], ['free', 'Começar sem clube', 'Começas desempregado. Os convites chegam pela tua reputação.']];
