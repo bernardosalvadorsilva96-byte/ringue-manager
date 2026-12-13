@@ -5601,8 +5601,8 @@ clubModal = function (id) {
   box.insertAdjacentHTML('afterend', `<div class="kitrow">${badge(c, 64)}<div class="kits">${kitSVG(c, 74)}${kitSVG(c, 60, true)}</div><div class="small muted">Emblema e equipamentos do jogo<br>Padrão: ${kitPatOf(c.c1, c.c2)}</div></div>`);
 };
 // ===== Cores dos clubes: confirmadas, equipas B com as cores do clube principal e editor no jogo =====
-// confirmadas: OC Barcelos azul e branco; AD Valongo azul e branco; HC Turquel turquesa; Sanjoanense alvinegra; Académica de Coimbra preto e branco
-const COL_FIX = { adv: ['#1f4e9c', '#ffffff'], hct: ['#14b3ad', '#ffffff'], n_assacademicacoimbra: ['#111111', '#ffffff'], ocb: ['#1565c0', '#ffffff'], ads: ['#111111', '#ffffff'] };
+// confirmadas: OC Barcelos azul e branco; AD Valongo verde e branco (confirmado pelo treinador); HC Turquel turquesa; Sanjoanense alvinegra; Académica de Coimbra preto e branco
+const COL_FIX = { adv: ['#1b7a3a', '#ffffff'], hct: ['#14b3ad', '#ffffff'], n_assacademicacoimbra: ['#111111', '#ffffff'], ocb: ['#1565c0', '#ffffff'], ads: ['#111111', '#ffffff'] };
 function colBase(name) { return name.replace(/\s*"?B"?$/, '').replace(/\s+B$/, '').trim(); }
 function colApplyList(L, getId, getName, set) {
   const byName = {}; for (const c of L) byName[getName(c)] = c;
@@ -5612,7 +5612,7 @@ function colApplyList(L, getId, getName, set) {
 colApplyList(CLUBS_SEED, (c) => c[0], (c) => c[1], (c, a, b) => { c[3] = a; c[4] = b; });
 const _renderCol = render;
 render = function () {
-  if (S && S.clubs && !(S.colV >= 1)) { const L = Object.values(S.clubs).filter((c) => !c.nt && c.name); colApplyList(L, (c) => c.id, (c) => c.name, (c, a, b) => { c.c1 = a; c.c2 = b; }); S.colV = 1; }
+  if (S && S.clubs && !(S.colV >= 2)) { const L = Object.values(S.clubs).filter((c) => !c.nt && c.name); colApplyList(L, (c) => c.id, (c) => c.name, (c, a, b) => { c.c1 = a; c.c2 = b; }); S.colV = 2; }
   return _renderCol();
 };
 // editor de cores (fica gravado na carreira)
