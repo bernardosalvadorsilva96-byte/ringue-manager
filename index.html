@@ -4217,7 +4217,7 @@ function g3KitTex(kind, c1, c2, num, nm, sp, sup) {
   g.fillStyle = c1; g.fillRect(0, 0, W, H);
   // ligeira trama do tecido e sombreado
   for (let y = 0; y < H; y += 2) { g.fillStyle = `rgba(0,0,0,${y % 4 ? 0.03 : 0.0})`; g.fillRect(0, y, W, 1); }
-  if (kind === 'sh' && typeof kitPattern === 'function') kitPattern(g, W, H, c1, acc);
+  if (kind === 'sh' && num !== undefined && typeof kitPattern === 'function') kitPattern(g, W, H, c1, acc);
   if (kind === 'so') { g.fillStyle = acc; g.fillRect(0, H * 0.12, W, H * 0.08); g.fillRect(0, H * 0.25, W, H * 0.05); const gr = g.createLinearGradient(0, H * 0.75, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   else {
     // faixas laterais (u=0 e u=0.5 são os lados do corpo)
@@ -4305,7 +4305,7 @@ function g3Rig(kind, c1, c2, skin, hc, bald, num, nm) {
   const shorts = new THREE.Mesh(new THREE.LatheGeometry([[0.14, -0.1], [0.165, -0.06], [0.17, 0.03], [0.158, 0.11], [0.152, 0.14]].map(([r, y]) => new THREE.Vector2(r, y)), 24), ref ? shortsM : g3Mat('#ffffff', { roughness: 0.78, map: g3KitTex('sh', cvShade(c1, -0.45), c2, undefined, undefined, !gk && G3.spByC1 && G3.spByC1[c1] ? G3.spByC1[c1].calcoes : null) })); shorts.scale.x = 0.8; shorts.position.y = -0.02; G3._shM = shorts.material; shorts.castShadow = true; hips.add(shorts);
   const torso = new THREE.Group(); hips.add(torso);
   const chest = new THREE.Mesh(new THREE.LatheGeometry([[0.0, 0.02], [0.155, 0.03], [0.16, 0.12], [0.175, 0.24], [0.2, 0.36], [0.215, 0.44], [0.2, 0.5], [0.14, 0.545], [0.07, 0.565], [0.0, 0.57]].map(([r, y]) => new THREE.Vector2(r, y)), 28), ref ? shirt : g3Mat('#ffffff', { roughness: 0.74, map: g3KitTex('sh', c1, c2, num, nm, !gk && G3.spByC1 && G3.spByC1[c1] ? G3.spByC1[c1].principal : null, !gk && G3.spByC1 && G3.spByC1[c1] ? G3.spByC1[c1].sup : null) })); chest.scale.x = 0.68; chest.castShadow = true; torso.add(chest);
-  if (gk) { const pad = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.4), white); pad.position.set(0.06, 0.3, 0); pad.castShadow = true; torso.add(pad); }
+  if (gk) { const pad = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.36), g3Mat('#2b2f37', { roughness: 0.55 })); pad.position.set(0.06, 0.3, 0); pad.castShadow = true; torso.add(pad); }
   const neck = cap(0.05, 0.05, skinM); neck.position.y = 0.55; torso.add(neck);
   const head = new THREE.Group(); head.position.y = 0.665; head.scale.setScalar(0.86); torso.add(head);
   const hd = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 12), skinM); hd.scale.set(1, 1.12, 0.95); hd.castShadow = true; head.add(hd);
@@ -4326,7 +4326,7 @@ function g3Rig(kind, c1, c2, skin, hc, bald, num, nm) {
     const up = cap(0.058, 0.16, shirt); up.position.y = -0.11; sh.add(up); if (!ref) { const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.06, 0.035, 12), g3Mat(c2, { roughness: 0.7 })); cuff.position.y = -0.2; sh.add(cuff); } const SPm = !ref && !gk && G3.spByC1 && G3.spByC1[c1] && G3.spByC1[c1].manga; if (SPm) { const pt = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.05), new THREE.MeshStandardMaterial({ map: g3PatchTex(SPm, c1, c2), roughness: 0.7, transparent: true })); pt.position.set(0, -0.09, s * 0.062); pt.rotation.y = s > 0 ? 0 : Math.PI; sh.add(pt); }
     const delt = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), shirt); delt.scale.set(0.78, 0.7, 0.85); delt.position.y = -0.015; sh.add(delt);
     const el = new THREE.Group(); el.position.y = -0.24; sh.add(el); const fa = cap(0.045, 0.18, skinM); fa.position.y = -0.11; el.add(fa);
-    const glove = ref ? skinM : g3Mat(gk ? '#f1f2f4' : cvShade(c2 === '#ffffff' || c2 === '#fff' ? c1 : c2, -0.1), { roughness: 0.6 }); const hand = new THREE.Mesh(gk && s < 0 ? new THREE.BoxGeometry(0.16, 0.2, 0.08) : ref ? new THREE.SphereGeometry(0.045, 8, 6) : new THREE.BoxGeometry(0.075, 0.1, 0.07), gk && s < 0 ? white : glove); hand.position.y = -0.24; el.add(hand); if (!ref && !(gk && s < 0)) { const cuffG = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.05, 0.07, 12), gk ? white : glove); cuffG.position.y = -0.175; el.add(cuffG); }
+    const glove = ref ? skinM : g3Mat(gk ? '#2b2f37' : '#16181d', { roughness: 0.6 }); const hand = new THREE.Mesh(gk && s < 0 ? new THREE.BoxGeometry(0.16, 0.2, 0.08) : ref ? new THREE.SphereGeometry(0.045, 8, 6) : new THREE.BoxGeometry(0.075, 0.1, 0.07), gk && s < 0 ? white : glove); hand.position.y = -0.24; el.add(hand); if (!ref && !(gk && s < 0)) { const cuffG = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.05, 0.07, 12), gk ? white : glove); cuffG.position.y = -0.175; el.add(cuffG); }
     arms.push({ sh, el });
   }
   // pernas e patins
@@ -4337,12 +4337,12 @@ function g3Rig(kind, c1, c2, skin, hc, bald, num, nm) {
     const kn = new THREE.Group(); kn.position.y = -0.34; hp.add(kn);
     const pad = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), gk ? white : dark); pad.scale.set(1.05, 0.9, 1); pad.position.x = 0.03; kn.add(pad);
     const sh = cap(0.06, 0.24, ref || gk ? sockM : g3Mat('#ffffff', { roughness: 0.85, map: g3KitTex('so', c1, c2) })); sh.position.y = -0.17; kn.add(sh); if (!gk && !ref) { const cg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.1), g3Mat(cvShade(c2 === '#ffffff' || c2 === '#fff' ? '#1f2937' : c2, -0.15), { roughness: 0.5 })); cg.position.set(0.05, -0.16, 0); cg.castShadow = true; kn.add(cg); }
-    if (gk) { const lp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.2), white); lp.position.set(0.06, -0.12, 0); lp.castShadow = true; kn.add(lp); for (const yy of [-0.25, -0.1, 0.05]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.025, 0.205), g3Mat(c1)); st.position.set(0.06, yy, 0); kn.add(st); } }
+    if (gk) { const lp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.52, 0.21), g3Mat('#2b2f37', { roughness: 0.55 })); lp.position.set(0.06, -0.12, 0); lp.castShadow = true; kn.add(lp); for (const yy of [-0.25, -0.1, 0.05]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.025, 0.205), g3Mat(c1)); st.position.set(0.06, yy, 0); kn.add(st); } }
     const ft = new THREE.Group(); ft.position.y = -0.36; kn.add(ft);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.15, 0.1), ref ? dark : white); boot.position.set(0.05, -0.02, 0); boot.castShadow = true; ft.add(boot);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.15, 0.1), dark); { const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.105), g3Mat('#2b2f37', { roughness: 0.5 })); cuff.position.set(-0.02, 0.07, 0); ft.add(cuff); } boot.position.set(0.05, -0.02, 0); boot.castShadow = true; ft.add(boot);
     if (!ref) { const kb = gearBrand((nm || '') + (num || kind), 'patins'); const bt = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshBasicMaterial({ map: g3BrandTex(kb, '#1f2937'), transparent: true, depthWrite: false })); bt.position.set(0.05, -0.02, s * 0.052); if (s < 0) bt.rotation.y = Math.PI; ft.add(bt); }
     const plate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.07), g3Mat('#6b7280', { metalness: 0.6, roughness: 0.3 })); plate.position.set(0.05, -0.105, 0); ft.add(plate);
-    for (const wx of [-0.05, 0.02, 0.1, 0.17].map((v) => v - 0.03)) for (const wz of [-0.04, 0.04]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.022, 10), wheel); w.rotation.x = Math.PI / 2; w.position.set(wx, -0.135, wz); ft.add(w); }
+    const wheelC = ref ? wheel : g3Mat(gk ? '#e8c22a' : colDist(c2, '#ffffff') < 80 ? '#2563eb' : c2, { roughness: 0.35 }); for (const wx of [-0.05, 0.02, 0.1, 0.17].map((v) => v - 0.03)) for (const wz of [-0.042, 0.042]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.026, 14), wheelC); w.rotation.x = Math.PI / 2; w.position.set(wx, -0.14, wz); ft.add(w); }
     const stop = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.05, 8), red); stop.position.set(0.21, -0.1, 0); stop.rotation.z = 0.5; ft.add(stop);
     legs.push({ hp, kn, ft });
   }
@@ -4377,22 +4377,22 @@ function g3Pose(R, dt, o) {
     if (R.stick) R.stick.rotation.set(0, 0, -0.35); return;
   }
   // tronco: mais inclinado em velocidade, mais direito a patinar de costas
-  R.torso.rotation.z = -(gk ? 0.3 : back ? 0.32 : 0.46 + mv * 0.2); R.head.rotation.z = gk ? 0.2 : back ? 0.22 : 0.36 + mv * 0.15;
-  R.hips.position.y = (gk ? 0.58 : back ? 0.66 : 0.68) - Math.abs(s) * 0.025 * mv;
+  R.torso.rotation.z = -(gk ? 0.3 : back ? 0.36 : 0.56 + mv * 0.22); R.head.rotation.z = gk ? 0.2 : back ? 0.26 : 0.44 + mv * 0.18;
+  R.hips.position.y = (gk ? 0.58 : back ? 0.64 : 0.64) - Math.abs(s) * 0.03 * mv;
   R.hips.rotation.y = s * 0.14 * mv;
   R.legs.forEach((L, i) => {
     const sg = i ? 1 : -1; const push = Math.max(0, sg * s); // perna em impulso vai para fora e para trás
     if (gk) { L.hp.rotation.z = 0.7; L.hp.rotation.x = sg * 0.24; L.kn.rotation.z = -1.05; L.ft.rotation.z = 0.36; return; }
     if (back) { L.hp.rotation.z = 0.62; L.hp.rotation.x = sg * (0.08 + push * 0.3 * mv); L.kn.rotation.z = -1.0 + push * 0.2; L.ft.rotation.z = 0.4; return; }
-    L.hp.rotation.z = 0.58 + sg * s * amp * 0.35 - push * 0.25 * mv; L.hp.rotation.x = sg * (0.05 + push * 0.32 * mv); L.kn.rotation.z = -0.95 + push * 0.35 * mv - (1 - push) * 0.15 * mv; L.ft.rotation.z = 0.38 - push * 0.2;
+    L.hp.rotation.z = 0.66 + sg * s * amp * 0.3 - push * 0.32 * mv; L.hp.rotation.x = sg * (0.07 + push * 0.46 * mv); L.kn.rotation.z = -1.08 + push * 0.45 * mv - (1 - push) * 0.12 * mv; L.ft.rotation.z = 0.42 - push * 0.28; L.ft.rotation.x = -sg * push * 0.35 * mv; // impulso para fora e para trás, a roda a morder o piso
   });
   const [A0, A1] = R.arms;
   if (R.ref) { A0.sh.rotation.set(0, 0, s * amp * 0.8); A1.sh.rotation.set(0, 0, -s * amp * 0.8); A0.el.rotation.z = 0.3; A1.el.rotation.z = 0.3; return; }
   // remate e passe
   let sk = 0, tw = 0; if (sw && sw.t > 0) { const t = 1 - sw.t; const big = sw.k === 'shot';
-    const up = big ? 1.15 : 0.45, fol = big ? 0.75 : 0.35, br = big ? 0.42 : 0.3; sk = t < br ? (t / br) * up : up - ((t - br) / (1 - br)) * (up + fol); tw = big ? -sk * 0.22 : 0; }
+    const up = big ? 1.15 : 0.62, fol = big ? 0.75 : 0.5, br = big ? 0.42 : 0.34; sk = t < br ? (t / br) * up : up - ((t - br) / (1 - br)) * (up + fol); tw = big ? -sk * 0.22 : 0; }
   // condução: a bola é «enrolada» de um lado para o outro do stick
-  const roll = own && !gk ? Math.sin(R.t * 7.5) * 0.28 : 0;
+  const rw = Math.sin(R.t * (6 + spd * 0.9)); const roll = own && !gk ? Math.sign(rw) * Math.pow(Math.abs(rw), 0.45) * (0.3 - Math.min(0.12, spd * 0.015)) : 0;
   if (R.stick) { R.stick.rotation.z = sk * 0.95 + (gk ? 0.1 : own ? -0.05 : 0); R.stick.rotation.x = roll; R.stick.rotation.y = own ? 0.12 : 0; }
   R.hips.rotation.y += tw;
   A0.sh.rotation.set(0.3 + roll * 0.6, 0, 0.75 + sk * 0.75); A0.el.rotation.z = 0.7 - sk * 0.15;
@@ -6115,7 +6115,7 @@ function d3Build(L) {
     [[0, -10.1, 40.4, 0.2], [0, 10.1, 40.4, 0.2], [-20.1, 0, 0.2, 20.4], [20.1, 0, 0.2, 20.4]].forEach(([x, z, w, d]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 1, d), bm); b.position.set(x, 0.5, z); b.castShadow = true; sc.add(b); const s = new THREE.Mesh(new THREE.BoxGeometry(w + 0.01, 0.12, d + 0.01), bc); s.position.set(x, 0.96, z); sc.add(s); });
     const gm = new THREE.MeshStandardMaterial({ color: 0xe0242e, roughness: 0.4 });
     [-1, 1].forEach((sd) => { const gg = new THREE.Group(); const post = (h, x, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, h, 8), gm); m.position.set(x, h / 2, z); gg.add(m); }; post(1.05, 0, -0.85); post(1.05, 0, 0.85); const cb = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.7, 8), gm); cb.rotation.x = Math.PI / 2; cb.position.set(0, 1.05, 0); gg.add(cb); const net = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.05, 1.7), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, wireframe: true })); net.position.set(sd * 0.45, 0.52, 0); gg.add(net); gg.position.set(sd * 17.8, 0, 0); sc.add(gg); });
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.4 })); ball.position.set(0, 0.12, 0); ball.castShadow = true; sc.add(ball);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.4 })); ball.position.set(0, 0.12, 0); ball.castShadow = true; sc.add(ball);
     D3.rigs = [];
     const place = (list, cols, side) => list.slice(0, 5).forEach((p, i) => {
       const gk = p.pos === 'GR'; let hr = ['#d9a07a', '#2a2a2a', 2]; try { const Lk = playerLook(p); hr = [CAV.skin[Lk.skin] || CAV.skin[2], CAV.hc[Lk.hc] || '#222', Lk.hair]; } catch (e) {}
@@ -6168,7 +6168,7 @@ function d3Loop(t) {
       const s = hv ? 1.08 : 1; R.root.scale.lerp(new THREE.Vector3(s, s, s), Math.min(1, dt * 10));
     }
   } finally { G3 = keep; }
-  D3.ball.position.y = 0.12 + Math.abs(Math.sin(t / 380)) * 0.35; D3.ball.rotation.x += dt * 4;
+  D3.ball.position.y = 0.06 + Math.abs(Math.sin(t / 380)) * 0.3; D3.ball.rotation.x += dt * 4;
   D3.r.render(D3.scene, D3.cam);
   // etiquetas com os nomes
   const lab = $('#d3lab'); if (lab) { if (!lab.children.length) lab.innerHTML = D3.rigs.map((R, i) => `<span data-i="${i}" class="${R.side ? 'op' : 'my'}">${R.p.num ? '<i>' + R.p.num + '</i>' : ''}${esc(R.p.name.split(' ').slice(-1)[0])}</span>`).join('');
